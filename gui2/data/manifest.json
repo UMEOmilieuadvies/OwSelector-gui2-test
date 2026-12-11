@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "regulations": [
+    {
+      "id": "BAL",
+      "name": "Besluit activiteiten leefomgeving (BAL)",
+      "bwb_id": "BWBR0041330",
+      "file": "bal_gui2_graph.json",
+      "node_count": 12886
+    },
+    {
+      "id": "BKL",
+      "name": "Besluit kwaliteit leefomgeving (BKL)",
+      "bwb_id": "BWBR0041313",
+      "file": "bkl_gui2_graph.json",
+      "node_count": 4645
+    }
+  ]
+}

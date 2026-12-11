@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omgevingswet Zoeker — GUI2-prototype</title>
+  <link rel="stylesheet" href="gui2.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Ga naar de inhoud</a>
+  <header class="site-header">
+    <div class="brand" aria-label="Omgevingswet Zoeker">
+      <span class="brand-name">Omgevingswet Zoeker</span>
+      <span class="prototype-tag">GUI2 · prototype</span>
+    </div>
+    <nav class="header-actions" aria-label="Hoofdnavigatie">
+      <button class="header-button is-active" data-action="home">Home</button>
+      <button class="header-button" data-action="map">Regels op de kaart</button>
+      <button class="header-button" data-action="announcements">Opmerkingen</button>
+      <button class="header-button" data-action="settings">Instellingen</button>
+      <button class="header-button" data-action="qna">Q&amp;A</button>
+      <button class="header-button" data-action="help">Help</button>
+      <button class="header-button" data-action="about">Over</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="homeView" class="home-view" aria-labelledby="homeTitle">
+      <div class="home-intro">
+        <p class="eyebrow">Nieuwe werkwijze</p>
+        <h1 id="homeTitle">Kies een regeling of zoek direct</h1>
+        <p>Open vanuit een tegel precies het niveau waarop u wilt beginnen. De bestaande drie kolommen blijven daarna herkenbaar beschikbaar.</p>
+      </div>
+
+      <form id="globalSearch" class="search-card" role="search">
+        <label for="searchInput">Zoek in regelgeving</label>
+        <div class="search-line">
+          <input id="searchInput" type="search" maxlength="50" autocomplete="off" placeholder="Bijvoorbeeld: gevaarlijke stoffen of artikel 5.11">
+          <select id="searchScope" aria-label="Beperk zoeken tot een regeling">
+            <option value="ALL">Alle regelingen</option>
+            <option value="BAL">Besluit activiteiten leefomgeving (BAL)</option>
+            <option value="BKL">Besluit kwaliteit leefomgeving (BKL)</option>
+          </select>
+          <button class="primary-button" type="submit">Zoeken</button>
+        </div>
+        <p id="searchHelp" class="search-help">Zoek op woord, begrip of artikelnummer. De eerste resultaten zijn gegroepeerd op juridisch niveau.</p>
+        <div id="searchResults" class="search-results" aria-live="polite"></div>
+      </form>
+
+      <section class="catalogue" aria-labelledby="catalogueTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Regelingen</p>
+            <h2 id="catalogueTitle">Begin waar uw vraag zit</h2>
+          </div>
+          <p>De aantallen zijn klikbaar en worden uit de actuele juridische gegevens geladen. BAL en BKL zijn volledig uitgewerkt.</p>
+        </div>
+
+        <div class="catalogue-group">
+          <h3>Besluiten</h3>
+          <div class="tile-grid">
+            <article class="regulation-tile" data-regulation="BAL">
+              <button class="tile-title" data-open="regulation"><span>BAL</span><strong>Besluit activiteiten leefomgeving</strong></button>
+              <p class="tile-description">Milieubelastende activiteiten en lozingsactiviteiten.</p>
+              <div class="tile-stats" aria-label="BAL-niveaus">
+                <button data-open="chapter"><strong data-count="chapter">…</strong><span>hoofdstukken</span></button>
+                <button data-open="section"><strong data-count="section">…</strong><span>afdelingen</span></button>
+                <button data-open="paragraph"><strong data-count="paragraph">…</strong><span>paragrafen</span></button>
+                <button data-open="article"><strong data-count="article">…</strong><span>artikelen</span></button>
+                <button data-open="appendix"><strong data-count="appendix">…</strong><span>bijlagen</span></button>
+              </div>
+              <p class="data-status" aria-live="polite">Actuele gegevens worden geladen…</p>
+            </article>
+            <article class="regulation-tile" data-regulation="BKL">
+              <button class="tile-title" data-open="regulation"><span>BKL</span><strong>Besluit kwaliteit leefomgeving</strong></button>
+              <p class="tile-description">Instructieregels, omgevingswaarden en beoordelingsregels.</p>
+              <div class="tile-stats" aria-label="BKL-niveaus">
+                <button data-open="chapter"><strong data-count="chapter">…</strong><span>hoofdstukken</span></button>
+                <button data-open="section"><strong data-count="section">…</strong><span>afdelingen</span></button>
+                <button data-open="paragraph"><strong data-count="paragraph">…</strong><span>paragrafen</span></button>
+                <button data-open="article"><strong data-count="article">…</strong><span>artikelen</span></button>
+                <button data-open="appendix"><strong data-count="appendix">…</strong><span>bijlagen</span></button>
+              </div>
+              <p class="data-status" aria-live="polite">Actuele gegevens worden geladen…</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="catalogue-group compact-group">
+          <h3>Snelle ingangen</h3>
+          <div class="shortcut-grid">
+            <button class="shortcut-card" data-action="recent"><strong>Recente zoekopdrachten</strong><span id="recentCount">3 bewaard</span></button>
+            <button class="shortcut-card" data-action="favorites"><strong>Favorieten</strong><span id="favoriteCount">Nog geen favorieten</span></button>
+            <button class="shortcut-card" data-action="appendices"><strong>Bijlagen</strong><span>Zoek direct in bijlagen</span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="workspace" class="workspace" hidden aria-label="Werkruimte regelgeving">
+      <div class="workspace-topline">
+        <button class="text-button" data-action="home">Terug naar het overzicht</button>
+        <p id="workspaceContext" aria-live="polite"></p>
+      </div>
+      <div class="columns">
+        <aside class="column navigation-column" aria-labelledby="navigationTitle">
+          <div class="column-heading">
+            <p class="eyebrow">1. Navigatie</p>
+            <h2 id="navigationTitle">Regeling</h2>
+          </div>
+          <div id="navigationTree" class="navigation-tree"></div>
+        </aside>
+        <section class="column results-column" aria-labelledby="resultsTitle">
+          <div class="column-heading">
+            <p class="eyebrow">2. Resultaat</p>
+            <h2 id="resultsTitle">Selectie</h2>
+          </div>
+          <div id="resultTools" class="result-tools" hidden>
+            <label for="resultFilter">Filter binnen deze selectie</label>
+            <input id="resultFilter" type="search" maxlength="50" placeholder="Artikelnummer of woord">
+            <p id="resultMeta" aria-live="polite"></p>
+          </div>
+          <div id="resultList" class="result-list"></div>
+        </section>
+        <article class="column reader-column" aria-labelledby="readerTitle">
+          <div class="column-heading">
+            <p class="eyebrow">3. Overig</p>
+            <h2 id="readerTitle">Artikel</h2>
+          </div>
+          <div id="reader" class="reader-empty">Kies een onderdeel om de context en de bijbehorende tekst te openen.</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="gui2.js"></script>
+</body>
+</html>

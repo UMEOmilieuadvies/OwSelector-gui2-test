@@ -1,0 +1,49 @@
+name: Publiceer GUI2-testsite
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: gui2-pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Haal broncode op
+        uses: actions/checkout@v4
+      - name: Stel Node.js in
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Controleer JavaScript
+        run: node --check gui2/gui2.js
+      - name: Controleer juridische bronkopieën
+        run: node tools/verify_gui2_data.mjs
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Haal broncode op
+        uses: actions/checkout@v4
+      - name: Configureer Pages
+        uses: actions/configure-pages@v5
+      - name: Verpak zelfstandige GUI2-site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: gui2
+      - name: Publiceer naar GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
