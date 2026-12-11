@@ -11,7 +11,7 @@
   <header class="site-header">
     <div class="brand" aria-label="Omgevingswet Zoeker">
       <span class="brand-name">Omgevingswet Zoeker</span>
-      <span class="prototype-tag">GUI2 · 0.1.0-test</span>
+      <span class="prototype-tag">GUI2 · 0.2.0-test</span>
     </div>
     <nav class="header-actions" aria-label="Hoofdnavigatie">
       <button class="header-button is-active" data-action="home">Home</button>
@@ -25,13 +25,7 @@
   </header>
 
   <main id="main">
-    <section id="homeView" class="home-view" aria-labelledby="homeTitle">
-      <div class="home-intro">
-        <p class="eyebrow">Nieuwe werkwijze</p>
-        <h1 id="homeTitle">Kies een regeling of zoek direct</h1>
-        <p>Open vanuit een tegel precies het niveau waarop u wilt beginnen. De bestaande drie kolommen blijven daarna herkenbaar beschikbaar.</p>
-      </div>
-
+    <section id="homeView" class="home-view" aria-label="Startscherm Omgevingswet Zoeker">
       <form id="globalSearch" class="search-card" role="search">
         <label for="searchInput">Zoek in regelgeving</label>
         <div class="search-line">
@@ -47,14 +41,7 @@
         <div id="searchResults" class="search-results" aria-live="polite"></div>
       </form>
 
-      <section class="catalogue" aria-labelledby="catalogueTitle">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Regelingen</p>
-            <h2 id="catalogueTitle">Begin waar uw vraag zit</h2>
-          </div>
-          <p>De aantallen zijn klikbaar en worden uit de actuele juridische gegevens geladen. BAL en BKL zijn volledig uitgewerkt.</p>
-        </div>
+      <section class="catalogue" aria-label="Beschikbare regelingen">
 
         <div class="catalogue-group">
           <h3>Besluiten</h3>
@@ -103,31 +90,34 @@
         <p id="workspaceContext" aria-live="polite"></p>
       </div>
       <div class="columns">
-        <aside class="column navigation-column" aria-labelledby="navigationTitle">
+        <aside id="navigationPanel" class="column navigation-column" aria-labelledby="navigationTitle">
           <div class="column-heading">
-            <p class="eyebrow">1. Navigatie</p>
-            <h2 id="navigationTitle">Regeling</h2>
+            <div>
+              <strong id="navigationTitle">1. Navigatie</strong>
+              <span id="navRegulationLabel" class="nav-regulation-label"></span>
+            </div>
+            <button id="collapseButton" class="compact-button" type="button">Klap alles in</button>
           </div>
           <div id="navigationTree" class="navigation-tree"></div>
         </aside>
-        <section class="column results-column" aria-labelledby="resultsTitle">
+        <section id="viewerPanel" class="column viewer-column" aria-labelledby="viewerTitle">
           <div class="column-heading">
-            <p class="eyebrow">2. Resultaat</p>
-            <h2 id="resultsTitle">Selectie</h2>
+            <strong id="viewerTitle">2. Resultaat</strong>
+            <div class="viewer-history-controls" aria-label="Navigatiegeschiedenis">
+              <button id="viewerBack" class="compact-button" type="button" title="Vorige keuze" aria-label="Vorige keuze">←</button>
+              <button id="viewerForward" class="compact-button" type="button" title="Volgende keuze" aria-label="Volgende keuze">→</button>
+              <button id="viewerReset" class="compact-button" type="button" title="Terug naar de regeling" aria-label="Terug naar de regeling">↺</button>
+              <span id="viewerHistoryCount" aria-live="polite">0 van 0</span>
+            </div>
+            <span id="resultCount" class="result-count"></span>
           </div>
-          <div id="resultTools" class="result-tools" hidden>
-            <label for="resultFilter">Filter binnen deze selectie</label>
-            <input id="resultFilter" type="search" maxlength="50" placeholder="Artikelnummer of woord">
-            <p id="resultMeta" aria-live="polite"></p>
-          </div>
-          <div id="resultList" class="result-list"></div>
+          <div id="viewer" class="viewer scroll"></div>
         </section>
-        <article class="column reader-column" aria-labelledby="readerTitle">
+        <article id="sidePanel" class="column side-column" aria-labelledby="sideTitle">
           <div class="column-heading">
-            <p class="eyebrow">3. Overig</p>
-            <h2 id="readerTitle">Artikel</h2>
+            <strong id="sideTitle">3. Overig</strong>
           </div>
-          <div id="reader" class="reader-empty">Kies een onderdeel om de context en de bijbehorende tekst te openen.</div>
+          <div id="side" class="side scroll"></div>
         </article>
       </div>
     </section>
