@@ -9,9 +9,11 @@ De site bevat uitsluitend de volledig uitgewerkte actuele juridische bronkopieë
 
 ## Afbakening
 
-Deze repository is gescheiden van zowel de bestaande testomgeving als productie. Er zijn geen Supabase-sleutels, omgevingsinstellingen, favorieten of productiegegevens opgenomen.
+Deze repository is gescheiden van zowel de bestaande testomgeving als productie. Er zijn geen Supabase-sleutels, omgevingsinstellingen, favorieten of productiegegevens opgenomen. Favorieten en recente zoekopdrachten bestaan uitsluitend in de lokale browseropslag met eigen GUI2-sleutels.
 
-De site is statisch. De bestanden in `gui2/data/` zijn een geschoonde momentopname van de juridische graaf: bronpaden en technische importmetadata zijn verwijderd. De interface leest uitsluitend die lokale bronkopieën. De koppelingen naar de officiële regeling blijven naar wetten.nl verwijzen.
+De site is statisch. De bestanden in `gui2/data/` zijn een geschoonde momentopname van de juridische graaf: bronpaden en technische importmetadata zijn verwijderd. De interface leest uitsluitend die lokale bronkopieën.
+
+Na de regelingkeuze toont GUI2 dezelfde hoofdindeling als de bestaande zoeker: navigatie in kolom 1, tekst in kolom 2 en context in kolom 3. BAL en BKL zijn inhoudelijk aanwezig. Terugverwijzingen, tabellen, NvT en artikelhistorie worden pas toegevoegd wanneer GUI2 daar een eigen, gecontroleerde index voor heeft; de interface doet niet alsof die gegevens nu al aanwezig zijn.
 
 ## Controle
 
@@ -22,4 +24,4 @@ node --check gui2/gui2.js
 node tools/verify_gui2_data.mjs
 ```
 
-De tweede controle verifieert dat BAL en BKL de verwachte aantallen bevatten en dat de openbare bronkopieën geen lokale paden of parsermetadata bevatten.
+De tweede controle verifieert dat BAL en BKL de verwachte aantallen bevatten, dat de openbare bronkopieën geen lokale paden of parsermetadata bevatten en dat de GUI geen koppeling met test, productie of Supabase bevat.

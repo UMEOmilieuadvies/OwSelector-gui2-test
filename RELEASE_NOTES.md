@@ -1,5 +1,9 @@
 # Releasenotities
 
+## 0.3.0-gui2-test — 13 december 2026
+
+GUI2 is nu volledig zelfstandig. De start bestaat uitsluitend uit een eenvoudige keuze tussen BAL en BKL. Daarna opent binnen dezelfde GUI2-site de vertrouwde drieluikweergave: navigatie, volledige juridische tekst en context. GUI2 gebruikt eigen lokale bronkopieën en eigen browseropslag; er is geen koppeling met de bestaande testsite, productie of Supabase. De publicatiecontrole laat een dergelijke koppeling voortaan falen.
+
 ## 0.2.0-gui2-test — 11 december 2026
 
 De tegelingang sluit na de keuze van BAL of BKL aan op de vertrouwde driekolomsweergave: navigatie, volledige gekozen tekst en context. De gekozen plek blijft zichtbaar in de navigatie en met een kruimelpad. De extra selectiekolom en de overbodige introductieteksten zijn verwijderd.

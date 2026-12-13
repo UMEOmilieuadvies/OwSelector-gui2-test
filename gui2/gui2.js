@@ -1,604 +1,187 @@
 'use strict';
 
-/*
- * De drie kolommen volgen de bestaande zoeker:
- * 1 Navigatie, 2 gekozen resultaat, 3 context en gekoppelde informatie.
- * De tegelpagina is alleen een afzonderlijke ingang naar die werkruimte.
- */
-const CATALOG = {
-  BAL: { name: 'Besluit activiteiten leefomgeving (BAL)', file: 'data/bal_gui2_graph.json' },
-  BKL: { name: 'Besluit kwaliteit leefomgeving (BKL)', file: 'data/bkl_gui2_graph.json' }
-};
-const STRUCTURAL_TYPES = new Set(['chapter', 'section', 'paragraph', 'article', 'appendix']);
-const TYPE_LABELS = {
-  regulation: 'Regeling', chapter: 'Hoofdstuk', section: 'Afdeling',
-  paragraph: 'Paragraaf', article: 'Artikel', appendix: 'Bijlage'
-};
+/* Zelfstandige GUI2: alleen eigen lokale BAL/BKL-bronkopieën en browseropslag. */
+const REGS = [
+  { id: 'BAL', name: 'Besluit activiteiten leefomgeving (BAL)', file: 'data/bal_gui2_graph.json' },
+  { id: 'BKL', name: 'Besluit kwaliteit leefomgeving (BKL)', file: 'data/bkl_gui2_graph.json' }
+];
+const STRUCTURAL = new Set(['chapter', 'section', 'paragraph', 'subparagraph', 'article', 'appendix']);
+const TYPE = { chapter: 'Hoofdstuk', section: 'Afdeling', paragraph: 'Paragraaf', subparagraph: 'Paragraaf', article: 'Artikel', appendix: 'Bijlage' };
+const FAVORITES_KEY = 'owz_gui2_favorites';
+const HISTORY_KEY = 'owz_gui2_search_history';
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
 const state = {
-  regulation: 'BAL',
-  selected: null,
-  view: { kind: 'regulation' },
-  graphs: new Map(),
-  favorites: [],
-  recents: ['gevaarlijke stoffen', 'artikel 5.11', 'grondwater'],
-  openIds: new Set(),
-  history: [],
-  historyIndex: -1
+  graphs: new Map(), regulation: null, selected: null, expanded: new Set(),
+  viewer: { node: null, trail: [], history: [], index: -1 },
+  search: { active: false, query: '', results: [], view: 'grouped' }, historyTab: 'recent'
 };
 
-const homeView = document.getElementById('homeView');
-const workspace = document.getElementById('workspace');
-const navigationTree = document.getElementById('navigationTree');
-const navRegulationLabel = document.getElementById('navRegulationLabel');
-const viewer = document.getElementById('viewer');
-const side = document.getElementById('side');
-const workspaceContext = document.getElementById('workspaceContext');
-const resultCount = document.getElementById('resultCount');
-const historyCount = document.getElementById('viewerHistoryCount');
-const viewerBack = document.getElementById('viewerBack');
-const viewerForward = document.getElementById('viewerForward');
-const toast = document.getElementById('toast');
-let toastTimer;
+function reg(id = state.regulation) { return REGS.find(item => item.id === id); }
+function graph(id = state.regulation) { return state.graphs.get(id); }
+function node(id, idReg = state.regulation) { return graph(idReg)?.byId.get(String(id)) || null; }
+function type(item) { return item?.type || ''; }
+function number(item) { return String(item?.number_display || item?.number || '').trim(); }
+function label(item) { return `${TYPE[type(item)] || 'Onderdeel'} ${number(item)}${String(item?.title || '').trim() ? ` ${String(item.title).trim()}` : ''}`.trim(); }
+function children(item) { return (item?.children || []).map(id => node(id, item.regId)).filter(Boolean); }
+function legalChildren(item) { return children(item).filter(child => STRUCTURAL.has(type(child))).sort(compare); }
+function parent(item) { return item?.parent ? node(item.parent, item.regId) : null; }
+function ancestors(item) { const out = []; for (let cursor = parent(item); cursor; cursor = parent(cursor)) out.unshift(cursor); return out; }
+function compare(left, right) { return number(left).localeCompare(number(right), 'nl', { numeric: true }) || label(left).localeCompare(label(right), 'nl'); }
+function roots() { return (graph()?.roots || []).map(id => node(id)).filter(Boolean); }
+function announce(message) { $('status').textContent = message; }
 
-function notify(message) {
-  toast.textContent = message;
-  toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { toast.hidden = true; }, 4200);
+function read(key) { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) { return []; } }
+function favorites() { return read(FAVORITES_KEY); }
+function searches() { return read(HISTORY_KEY); }
+function favoriteId(item) { return `${item.regId}:${item.id}`; }
+function isFavorite(item) { return favorites().some(entry => entry.id === favoriteId(item)); }
+function toggleFavorite(item) {
+  if (!item) return;
+  const items = favorites(), found = items.findIndex(entry => entry.id === favoriteId(item));
+  if (found < 0) items.unshift({ id: favoriteId(item), reg: item.regId, nodeId: item.id, label: label(item) }); else items.splice(found, 1);
+  localStorage.setItem(FAVORITES_KEY, JSON.stringify(items));
+  renderNavigation(); renderHistory(); state.search.active ? renderSearchResults() : renderViewer();
+  announce(found < 0 ? 'Favoriet bewaard in GUI2.' : 'Favoriet verwijderd.');
 }
 
-function escapeHtml(value) {
-  return String(value == null ? '' : value).replace(/[&<>"]/g, function (char) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char];
-  });
+function indexGraph(raw, id) {
+  const byId = new Map(raw.nodes.map(item => [String(item.id), { ...item, regId: id }]));
+  const roots = [...byId.values()].filter(item => !item.parent && ['chapter', 'appendix'].includes(type(item))).sort(compare).map(item => item.id);
+  return { ...raw, byId, roots };
 }
-
-function kindLabel(type) { return TYPE_LABELS[type] || 'Onderdeel'; }
-function graphFor(id) { return state.graphs.get(id || state.regulation); }
-function officialUrl(graph) { return 'https://wetten.overheid.nl/' + graph.regulation.bwb_id; }
-function formatted(amount) { return new Intl.NumberFormat('nl-NL').format(amount); }
-
-function compareNodes(left, right) {
-  return String(left.number_display || left.number || '').localeCompare(
-    String(right.number_display || right.number || ''), 'nl', { numeric: true }
-  ) || String(left.title || '').localeCompare(String(right.title || ''), 'nl');
-}
-
-function indexGraph(graph) {
-  graph.byId = new Map(graph.nodes.map(function (node) { return [node.id, node]; }));
-  graph.children = new Map();
-  graph.nodes.forEach(function (node) {
-    const parent = node.parent || '__root__';
-    if (!graph.children.has(parent)) graph.children.set(parent, []);
-    graph.children.get(parent).push(node);
-  });
-  graph.children.forEach(function (children) { children.sort(compareNodes); });
-  return graph;
-}
-
 async function loadGraph(id) {
-  if (state.graphs.has(id)) return state.graphs.get(id);
-  const response = await fetch(CATALOG[id].file, { cache: 'no-store' });
-  if (!response.ok) throw new Error('De gegevens voor ' + id + ' konden niet worden geladen.');
-  const graph = indexGraph(await response.json());
-  state.graphs.set(id, graph);
-  updateTile(id, graph);
-  return graph;
+  if (graph(id)) return graph(id);
+  const source = reg(id), response = await fetch(source.file, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`${source.name} kon niet worden geladen.`);
+  const loaded = indexGraph(await response.json(), id);
+  state.graphs.set(id, loaded);
+  const tile = document.querySelector(`[data-regulation="${id}"]`);
+  const count = [...loaded.byId.values()].filter(item => type(item) === 'article').length;
+  tile.disabled = false;
+  tile.querySelector('.regulationDetail').textContent = `${count.toLocaleString('nl-NL')} artikelen · eigen lokale bronkopie`;
+  return loaded;
 }
 
-function countByType(nodes) {
-  return nodes.reduce(function (counts, node) {
-    counts[node.type] = (counts[node.type] || 0) + 1;
-    return counts;
-  }, {});
+function renderTiles() {
+  $('regulationTiles').innerHTML = REGS.map(item => `<button class="regulationTile" type="button" data-regulation="${item.id}" disabled><span class="regulationCode">${item.id}</span><span><span class="regulationName">${esc(item.name)}</span><span class="regulationDetail">Bronkopie laden…</span></span><span class="regulationArrow" aria-hidden="true">→</span></button>`).join('');
 }
-
-function updateTile(id, graph) {
-  const tile = document.querySelector('[data-regulation="' + id + '"]');
-  const counts = countByType(graph.nodes);
-  tile.querySelectorAll('[data-count]').forEach(function (node) {
-    node.textContent = formatted(counts[node.dataset.count] || 0);
-  });
-  tile.querySelector('.data-status').textContent =
-    formatted(graph.nodes.length) + ' juridische onderdelen · actuele bronset';
+function navPreview(kids) {
+  if (!kids.length || !TYPE[type(kids[0])] || !number(kids[0])) return '';
+  const first = number(kids[0]), last = number(kids.at(-1));
+  return `<div class="navPreview">${esc(`${TYPE[type(kids[0])]} ${first}${last && last !== first ? ` t/m ${last}` : ''}`)}</div>`;
 }
-
-async function loadAllGraphs() {
-  try {
-    await Promise.all(Object.keys(CATALOG).map(loadGraph));
-  } catch (error) {
-    document.querySelectorAll('.data-status').forEach(function (node) {
-      node.textContent = 'Gegevens konden niet worden geladen.';
-    });
-    notify(error.message);
-  }
+function renderNavNode(item) {
+  const kids = legalChildren(item), hasKids = kids.length > 0, expanded = state.expanded.has(item.id), selected = state.selected?.id === item.id;
+  return `<div class="navNode"><div class="navRow ${selected ? 'selected' : ''}">${hasKids ? `<button class="navToggle" type="button" data-toggle="${esc(item.id)}" aria-label="${expanded ? 'Inklappen' : 'Uitklappen'}">${expanded ? '⌄' : '›'}</button>` : '<span class="chev">•</span>'}<button class="navTitle" type="button" data-nav="${esc(item.id)}">${esc(label(item))}</button><button class="navFavorite" type="button" data-favorite="${esc(item.id)}" aria-label="${isFavorite(item) ? 'Favoriet verwijderen' : 'Als favoriet bewaren'}">${isFavorite(item) ? '★' : '☆'}</button></div>${expanded && hasKids ? `<div class="navChildren">${kids.map(renderNavNode).join('')}</div>` : !expanded ? navPreview(kids) : ''}</div>`;
 }
-
-function nodeTitle(node) {
-  const number = node.number_display || node.number || '';
-  const title = String(node.title || '').replace(/^\(|\)$/g, '');
-  if (node.type === 'article') return 'Artikel ' + number + (title ? ' (' + title + ')' : '');
-  if (node.type === 'appendix') return 'Bijlage ' + number + (title ? ' — ' + title : '');
-  return (kindLabel(node.type) + ' ' + number + (title ? ' ' + title : '')).trim();
-}
-
-function structuralChildren(graph, node) {
-  return (graph.children.get(node ? node.id : '__root__') || []).filter(function (child) {
-    return STRUCTURAL_TYPES.has(child.type);
-  });
-}
-
-function rootNodes(graph) {
-  return (graph.children.get('__root__') || []).filter(function (node) {
-    return node.type === 'chapter' || node.type === 'appendix';
-  });
-}
-
-function nodeAncestors(graph, node) {
-  const ancestors = [];
-  let cursor = node;
-  while (cursor && cursor.parent) {
-    const parent = graph.byId.get(cursor.parent);
-    if (!parent) break;
-    ancestors.unshift(parent);
-    cursor = parent;
-  }
-  return ancestors;
-}
-
-function selectionLabel() {
-  if (state.view.kind === 'level') return 'Overzicht ' + kindLabel(state.view.type).toLocaleLowerCase('nl');
-  return state.selected ? nodeTitle(state.selected) : graphFor().regulation.name;
-}
-
-function saveState() {
-  return {
-    regulation: state.regulation,
-    nodeId: state.selected ? state.selected.id : null,
-    view: Object.assign({}, state.view),
-    openIds: Array.from(state.openIds)
-  };
-}
-
-function sameState(left, right) {
-  return left.regulation === right.regulation && left.nodeId === right.nodeId
-    && left.view.kind === right.view.kind && left.view.type === right.view.type;
-}
-
-function recordHistory() {
-  const next = saveState();
-  const current = state.history[state.historyIndex];
-  if (current && sameState(current, next)) return;
-  state.history = state.history.slice(0, state.historyIndex + 1);
-  state.history.push(next);
-  state.historyIndex = state.history.length - 1;
-}
-
-function updateHistoryControls() {
-  viewerBack.disabled = state.historyIndex <= 0;
-  viewerForward.disabled = state.historyIndex < 0 || state.historyIndex >= state.history.length - 1;
-  historyCount.textContent = state.history.length ? (state.historyIndex + 1) + ' van ' + state.history.length : '0 van 0';
-}
-
-function restoreHistory(offset) {
-  const nextIndex = state.historyIndex + offset;
-  if (nextIndex < 0 || nextIndex >= state.history.length) return;
-  state.historyIndex = nextIndex;
-  const item = state.history[nextIndex];
-  state.regulation = item.regulation;
-  const graph = graphFor();
-  state.selected = item.nodeId ? graph.byId.get(item.nodeId) || null : null;
-  state.view = Object.assign({}, item.view);
-  state.openIds = new Set(item.openIds || []);
-  if (state.selected) nodeAncestors(graph, state.selected).forEach(function (node) { state.openIds.add(node.id); });
-  renderWorkspace();
-}
-
-function makeTreeNode(graph, node, container, depth, forcedOpen) {
-  const children = structuralChildren(graph, node);
-  const hasChildren = children.length > 0;
-  const wrapper = document.createElement('div');
-  wrapper.className = 'nav-node';
-  const row = document.createElement('div');
-  row.className = 'nav-row' + (state.selected && state.selected.id === node.id ? ' selected' : '');
-  row.style.paddingLeft = (.25 + depth * .8) + 'rem';
-
-  if (hasChildren) {
-    const toggle = document.createElement('button');
-    const isOpen = state.openIds.has(node.id) || forcedOpen.has(node.id);
-    toggle.className = 'nav-toggle';
-    toggle.type = 'button';
-    toggle.textContent = isOpen ? '⌄' : '›';
-    toggle.setAttribute('aria-label', (isOpen ? 'Sluit ' : 'Open ') + nodeTitle(node));
-    toggle.addEventListener('click', function () {
-      if (state.openIds.has(node.id)) state.openIds.delete(node.id); else state.openIds.add(node.id);
-      renderNavigation();
-    });
-    row.append(toggle);
-  } else {
-    const spacer = document.createElement('span');
-    spacer.className = 'nav-toggle-spacer';
-    spacer.textContent = '·';
-    row.append(spacer);
-  }
-
-  const title = document.createElement('button');
-  title.type = 'button';
-  title.className = 'nav-title';
-  title.textContent = nodeTitle(node);
-  title.addEventListener('click', function () { selectNode(node); });
-  row.append(title);
-  wrapper.append(row);
-  container.append(wrapper);
-
-  if (hasChildren && (state.openIds.has(node.id) || forcedOpen.has(node.id))) {
-    const childContainer = document.createElement('div');
-    childContainer.className = 'nav-children';
-    children.forEach(function (child) {
-      makeTreeNode(graph, child, childContainer, depth + 1, forcedOpen);
-    });
-    wrapper.append(childContainer);
-  }
-}
-
 function renderNavigation() {
-  const graph = graphFor();
-  navigationTree.innerHTML = '';
-  navRegulationLabel.textContent = graph.regulation.name;
-  const forcedOpen = new Set(state.selected ? nodeAncestors(graph, state.selected).map(function (node) { return node.id; }) : []);
-  const regulationRow = document.createElement('div');
-  regulationRow.className = 'nav-row regulation-row' + (!state.selected && state.view.kind === 'regulation' ? ' selected' : '');
-  const regulationButton = document.createElement('button');
-  regulationButton.type = 'button';
-  regulationButton.className = 'nav-title';
-  regulationButton.textContent = graph.regulation.name;
-  regulationButton.addEventListener('click', function () { selectRegulation(); });
-  regulationRow.append(regulationButton);
-  navigationTree.append(regulationRow);
-  rootNodes(graph).forEach(function (node) {
-    makeTreeNode(graph, node, navigationTree, 0, forcedOpen);
-  });
+  $('navRegulationLabel').textContent = `Zoeken in: ${reg().name}`;
+  $('navigation').innerHTML = roots().map(renderNavNode).join('') || '<div class="empty">Geen navigatie beschikbaar.</div>';
+}
+function expandPath(item) { state.expanded.clear(); ancestors(item).filter(parent => type(parent) !== 'article').forEach(parent => state.expanded.add(parent.id)); }
+
+function currentStep(item, query) { return query ? { kind: 'search', query, reg: state.regulation } : { kind: 'node', id: item.id, reg: state.regulation }; }
+function sameStep(a, b) { return a && b && a.kind === b.kind && a.id === b.id && a.query === b.query && a.reg === b.reg; }
+function remember(item, query) {
+  const step = currentStep(item, query), history = state.viewer.history.slice(0, state.viewer.index + 1);
+  if (!sameStep(history.at(-1), step)) history.push(step);
+  state.viewer.history = history; state.viewer.index = history.length - 1;
+}
+function updateHistoryControls() {
+  $('viewerBack').disabled = state.viewer.index <= 0;
+  $('viewerForward').disabled = state.viewer.index < 0 || state.viewer.index >= state.viewer.history.length - 1;
+  $('viewerHistoryCount').textContent = state.viewer.history.length ? `${state.viewer.index + 1} van ${state.viewer.history.length}` : '0 van 0';
+}
+function restore(offset) {
+  const step = state.viewer.history[state.viewer.index + offset]; if (!step) return;
+  state.viewer.index += offset; state.regulation = step.reg; $('regulationSelect').value = step.reg;
+  if (step.kind === 'search') return runSearch(step.query, false);
+  const item = node(step.id, step.reg); if (!item) return;
+  clearSearch(); state.selected = item; expandPath(item); state.viewer.node = item; state.viewer.trail = ancestors(item);
+  renderNavigation(); renderViewer(); renderSide();
 }
 
-function nodeText(graph, node) {
-  // Alleen een zelfstandig tekstonderdeel wordt als volledige juridische tekst
-  // samengevoegd. Bij een hoofdstuk, afdeling of paragraaf zou het samenvoegen
-  // van alle onderliggende leden de artikelkoppen verliezen.
-  if (!['article', 'appendix'].includes(node.type)) return node.text || '';
-  const descendants = [];
-  function visit(parentId) {
-    (graph.children.get(parentId) || []).forEach(function (child) {
-      if (['member', 'item', 'subparagraph', 'table'].includes(child.type) && child.text) descendants.push(child.text);
-      visit(child.id);
-    });
-  }
-  visit(node.id);
-  const pieces = [node.text].concat(descendants).filter(Boolean);
-  return Array.from(new Set(pieces)).join('\n\n');
+function ownText(item) { return String(item?.text || '').trim(); }
+function fullText(item) { const parts = []; const visit = current => { if (ownText(current)) parts.push(ownText(current)); children(current).forEach(visit); }; visit(item); return [...new Set(parts)].join('\n\n'); }
+function textBlock(text) { const parts = String(text || '').split(/\n{2,}/).map(part => part.trim()).filter(Boolean); return parts.length ? `<div class="legalText">${parts.map(part => `<p>${esc(part)}</p>`).join('')}</div>` : '<div class="empty">Geen tekst beschikbaar.</div>'; }
+function breadcrumbs() { return `<div class="breadcrumb"><button class="crumbButton" type="button" data-crumb-reg="true">${esc(reg().name)}</button>${state.viewer.trail.map((item, index) => `<span class="crumbSep">›</span><button class="crumbButton" type="button" data-crumb="${index}">${esc(label(item))}</button>`).join('')}</div>`; }
+function articleView(item) { return `<section class="articleView"><div class="articleTop"><div class="legalHead">${esc(label(item))}</div><div class="articleActions"><button class="favorite" type="button" data-article-favorite="${esc(item.id)}">${isFavorite(item) ? '★ Favoriet' : '☆ Favoriet'}</button></div></div>${textBlock(fullText(item))}</section>`; }
+function appendixView(item) { return `<section class="appendixView"><h2>Bijlage ${esc(number(item))}</h2><p>${esc(String(item.title || '').replace(/^\(|\)$/g, ''))}</p><pre>${esc(fullText(item))}</pre></section>`; }
+function nodeView(item) {
+  if (type(item) === 'article') return articleView(item);
+  if (type(item) === 'appendix') return appendixView(item);
+  const kids = legalChildren(item), articles = kids.filter(child => type(child) === 'article');
+  if (articles.length) return `<section class="paragraphReader"><header class="paragraphReaderHeader"><div class="legalHead">${esc(label(item))}</div><p>Artikelen binnen dit onderdeel, in juridische volgorde.</p></header>${articles.map(article => `<section class="paragraphArticle">${articleView(article)}</section>`).join('')}</section>`;
+  return `<div class="legalNode"><div class="legalHead">${esc(label(item))}</div>${kids.length ? `<div class="legalChildren">${kids.map(child => `<div class="legalLinkVisual" data-view-node="${esc(child.id)}">${esc(label(child))}</div>`).join('')}</div>` : '<div class="empty">Dit onderdeel bevat geen afzonderlijke artikelen.</div>'}</div>`;
 }
-
-function createBreadcrumb(graph, node) {
-  const trail = node ? nodeAncestors(graph, node).concat(node) : [];
-  const container = document.createElement('nav');
-  container.className = 'breadcrumb';
-  container.setAttribute('aria-label', 'Gekozen plaats in de regeling');
-  const regulation = document.createElement('button');
-  regulation.type = 'button';
-  regulation.textContent = graph.regulation.name;
-  regulation.addEventListener('click', function () { selectRegulation(); });
-  container.append(regulation);
-  trail.forEach(function (item, index) {
-    const separator = document.createElement('span');
-    separator.textContent = '›';
-    separator.className = 'crumb-separator';
-    container.append(separator);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = nodeTitle(item);
-    if (index === trail.length - 1) {
-      button.disabled = true;
-      button.className = 'current-crumb';
-    } else {
-      button.addEventListener('click', function () { selectNode(item); });
-    }
-    container.append(button);
-  });
-  return container;
-}
-
-function structuralList(graph, owner) {
-  const children = owner ? structuralChildren(graph, owner) : rootNodes(graph);
-  if (!children.length) return null;
-  const section = document.createElement('section');
-  section.className = 'direct-children';
-  const heading = document.createElement('h3');
-  heading.textContent = owner ? 'Onderdelen binnen deze keuze' : 'Onderdelen in deze regeling';
-  section.append(heading);
-  const list = document.createElement('div');
-  list.className = 'selection-list';
-  children.forEach(function (child) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'selection-row';
-    button.innerHTML = '<span>' + escapeHtml(kindLabel(child.type)) + '</span><strong>' + escapeHtml(nodeTitle(child)) + '</strong>';
-    button.addEventListener('click', function () { selectNode(child); });
-    list.append(button);
-  });
-  section.append(list);
-  return section;
-}
-
-function textBlock(text) {
-  const parts = String(text || '').split(/\n{2,}/).map(function (part) { return part.trim(); }).filter(Boolean);
-  if (!parts.length) return null;
-  const element = document.createElement('div');
-  element.className = 'legal-text';
-  parts.forEach(function (part) {
-    const paragraph = document.createElement('p');
-    paragraph.textContent = part;
-    element.append(paragraph);
-  });
-  return element;
-}
-
-function renderRegulationView(graph) {
-  viewer.innerHTML = '';
-  const content = document.createElement('div');
-  content.className = 'viewer-content regulation-overview';
-  content.innerHTML = '<h2>' + escapeHtml(graph.regulation.name) + '</h2><p>De regeling is gekozen. Kies in kolom 1 een hoofdstuk, afdeling, paragraaf, artikel of bijlage. De volledige gekozen tekst verschijnt steeds hier in kolom 2.</p>';
-  const list = structuralList(graph, null);
-  if (list) content.append(list);
-  viewer.append(content);
-  resultCount.textContent = formatted(graph.nodes.length) + ' onderdelen';
-}
-
-function renderSelectedView(graph, node) {
-  viewer.innerHTML = '';
-  viewer.append(createBreadcrumb(graph, node));
-  const content = document.createElement('div');
-  content.className = 'viewer-content';
-  const heading = document.createElement('h2');
-  heading.textContent = nodeTitle(node);
-  content.append(heading);
-
-  if (node.type === 'article') {
-    const actions = document.createElement('div');
-    actions.className = 'article-actions';
-    const favoriteId = graph.regulation.id + ':' + node.number;
-    const favorite = document.createElement('button');
-    favorite.type = 'button';
-    favorite.className = 'favorite-button';
-    favorite.textContent = state.favorites.includes(favoriteId) ? '★ Favoriet' : '☆ Favoriet maken';
-    favorite.addEventListener('click', function () { toggleFavorite(favoriteId); });
-    actions.append(favorite);
-    content.append(actions);
-  }
-
-  const text = textBlock(nodeText(graph, node));
-  if (text) {
-    content.append(text);
-  } else if (node.type !== 'article') {
-    const notice = document.createElement('p');
-    notice.className = 'selection-notice';
-    notice.textContent = 'Dit onderdeel ordent de onderstaande onderdelen. Kies een onderdeel om de volledige juridische tekst te lezen.';
-    content.append(notice);
-  }
-  const list = structuralList(graph, node);
-  if (list) content.append(list);
-  viewer.append(content);
-  resultCount.textContent = node.type === 'article' ? '1 artikel' : structuralChildren(graph, node).length + ' onderdelen';
-}
-
-function renderLevelView(graph, type) {
-  viewer.innerHTML = '';
-  const nodes = graph.nodes.filter(function (node) { return node.type === type; }).sort(compareNodes);
-  const content = document.createElement('div');
-  content.className = 'viewer-content';
-  content.innerHTML = '<h2>' + kindLabel(type) + 'overzicht</h2><p>Dit overzicht bevat alle ' + kindLabel(type).toLocaleLowerCase('nl') + 'en in ' + graph.regulation.id + '. Kies een regel om de volledige tekst in deze kolom te openen.</p>';
-  const list = document.createElement('div');
-  list.className = 'selection-list level-overview';
-  nodes.forEach(function (node) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'selection-row';
-    button.innerHTML = '<span>' + escapeHtml(kindLabel(node.type)) + '</span><strong>' + escapeHtml(nodeTitle(node)) + '</strong>';
-    button.addEventListener('click', function () { selectNode(node); });
-    list.append(button);
-  });
-  content.append(list);
-  viewer.append(content);
-  resultCount.textContent = formatted(nodes.length) + ' onderdelen';
-}
-
-function renderSide(graph) {
-  side.innerHTML = '';
-  const selection = state.selected;
-  const title = document.createElement('div');
-  title.className = 'side-title';
-  title.textContent = state.view.kind === 'level' ? kindLabel(state.view.type) + 'overzicht' : selection ? nodeTitle(selection) : graph.regulation.name;
-  side.append(title);
-  const context = document.createElement('p');
-  context.className = 'side-context';
-  context.textContent = selection
-    ? 'Deze informatie hoort bij ' + nodeTitle(selection) + '. De volledige gekozen juridische tekst staat in kolom 2.'
-    : 'Deze informatie hoort bij de gekozen regeling. De juridische inhoud staat in kolom 2.';
-  side.append(context);
-
-  if (selection && selection.type === 'article') {
-    const actions = document.createElement('div');
-    actions.className = 'side-actions';
-    [
-      ['Nota van toelichting', 'De NvT-koppeling wordt in GUI2 pas aangesloten nadat de weergave van de drie kolommen is goedgekeurd.'],
-      ['Artikelhistorie', 'De artikelhistorie wordt in GUI2 pas aangesloten nadat de weergave van de drie kolommen is goedgekeurd.']
-    ].forEach(function (item) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = item[0];
-      button.addEventListener('click', function () { notify(item[1]); });
-      actions.append(button);
-    });
-    side.append(actions);
-  }
-
-  const source = document.createElement('a');
-  source.className = 'source-link';
-  source.href = officialUrl(graph);
-  source.target = '_blank';
-  source.rel = 'noreferrer';
-  source.textContent = 'Open de officiële regeling op wetten.nl';
-  side.append(source);
-  const status = document.createElement('div');
-  status.className = 'source-status';
-  status.textContent = formatted(graph.nodes.length) + ' juridische onderdelen uit de geladen bronset.';
-  side.append(status);
-}
-
-function renderWorkspace() {
-  const graph = graphFor();
-  if (!graph) return;
-  workspaceContext.textContent = graph.regulation.id + ' · ' + selectionLabel();
-  renderNavigation();
-  if (state.view.kind === 'level') renderLevelView(graph, state.view.type);
-  else if (state.selected) renderSelectedView(graph, state.selected);
-  else renderRegulationView(graph);
-  renderSide(graph);
+function renderViewer() {
   updateHistoryControls();
+  if (state.search.active) return renderSearchResults();
+  $('resultCount').textContent = '';
+  $('viewer').innerHTML = state.viewer.node ? `${breadcrumbs()}<div class="viewerContent">${nodeView(state.viewer.node)}</div>` : '<div class="empty">Selecteer een element in de navigatie of voer een zoekopdracht uit.</div>';
+}
+function renderSide() {
+  if (!state.viewer.node) { $('side').innerHTML = '<div class="empty">Bijlagen, gekoppelde tabellen en terugverwijzingen verschijnen hier.</div>'; return; }
+  $('side').innerHTML = `<div class="sideTitle">${esc(label(state.viewer.node))}</div><div class="sideText">De volledige geselecteerde tekst staat in kolom 2.</div><div class="sideNotice">De zelfstandige GUI2-bronkopieën bevatten nog geen verwijzingsindex. Daarom toont deze kolom nog geen officiële terugverwijzingen, tabellen of NvT-koppelingen.</div>`;
 }
 
-function showWorkspace() {
-  homeView.hidden = true;
-  workspace.hidden = false;
-  workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function clearSearch() { state.search = { active: false, query: '', results: [], view: 'grouped' }; $('searchInput').value = ''; $('searchButton').disabled = true; }
+function searchText(item) { return String(item.search_text_exact || item.text || item.title || '').toLocaleLowerCase('nl-NL'); }
+function runSearch(query, record = true) {
+  const clean = String(query || '').trim(); if (clean.length < 2) return;
+  const words = clean.toLocaleLowerCase('nl-NL').split(/\s+/).filter(Boolean);
+  const results = [...graph().byId.values()].filter(item => STRUCTURAL.has(type(item)) && words.every(word => searchText(item).includes(word))).sort(compare).slice(0, 200);
+  state.search = { active: true, query: clean, results, view: 'grouped' };
+  if (record) { remember(null, clean); const prior = searches().filter(item => item.query !== clean); prior.unshift({ query: clean, reg: state.regulation }); localStorage.setItem(HISTORY_KEY, JSON.stringify(prior.slice(0, 10))); }
+  renderSearchResults(); renderHistory(); announce(`${results.length} zoekresultaten voor ${clean}.`);
+}
+function renderSearchResult(item) { return `<button class="searchResult" type="button" data-result="${esc(item.id)}"><strong>${esc(label(item))}</strong><span>${esc(searchText(item).slice(0, 210))}${searchText(item).length > 210 ? '…' : ''}</span></button>`; }
+function renderSearchResults() {
+  const all = state.search.results, articles = all.filter(item => type(item) === 'article');
+  const controls = `<div class="searchViewControls"><span>Weergave:</span><button type="button" data-search-view="grouped" class="${state.search.view === 'grouped' ? 'active' : ''}">Gegroepeerd</button><button type="button" data-search-view="articles" class="${state.search.view === 'articles' ? 'active' : ''}">Alleen artikelen (${articles.length})</button><button type="button" data-search-view="all" class="${state.search.view === 'all' ? 'active' : ''}">Alle resultaten</button></div>`;
+  $('resultCount').textContent = `${all.length} resultaten`;
+  if (!all.length) { $('viewer').innerHTML = '<div class="empty">Geen zoekresultaten.</div>'; return; }
+  if (state.search.view !== 'grouped') { $('viewer').innerHTML = controls + (state.search.view === 'articles' ? articles : all).map(renderSearchResult).join(''); return; }
+  const groups = new Map(); all.forEach(item => { const context = [...ancestors(item)].reverse().find(parent => ['chapter', 'section', 'paragraph', 'subparagraph'].includes(type(parent))); const key = context?.id || 'other'; if (!groups.has(key)) groups.set(key, { context, items: [] }); groups.get(key).items.push(item); });
+  $('viewer').innerHTML = controls + [...groups.values()].map(group => `<section class="searchGroup">${group.context ? `<div>${esc(label(group.context))}</div>` : '<div>Overige treffers</div>'}${group.items.map(renderSearchResult).join('')}</section>`).join('');
 }
 
-function selectRegulation(record) {
-  state.selected = null;
-  state.view = { kind: 'regulation' };
-  if (record !== false) recordHistory();
-  renderWorkspace();
+function renderHistory() {
+  const items = state.historyTab === 'favorites' ? favorites() : searches();
+  $('historyPanel').innerHTML = items.length ? items.map((item, index) => `<button class="historyItem" type="button" data-history="${index}">${esc(state.historyTab === 'favorites' ? item.label : item.query)}</button>`).join('') : `<div class="empty">${state.historyTab === 'favorites' ? 'Nog geen favorieten.' : 'Nog geen recente zoekopdrachten.'}</div>`;
+}
+function choose(id) {
+  loadGraph(id).then(() => {
+    state.regulation = id; state.selected = null; state.expanded = new Set(); state.viewer = { node: null, trail: [], history: [], index: -1 }; state.search = { active: false, query: '', results: [], view: 'grouped' };
+    $('regulationSelect').value = id; $('searchInput').value = ''; $('searchInput').placeholder = `Zoek in ${reg(id).name}…`; $('searchButton').disabled = true; $('historyPanel').classList.remove('visible'); $('home').hidden = true; $('application').hidden = false;
+    renderNavigation(); renderViewer(); renderSide(); renderHistory(); announce(`Startregeling: ${reg(id).name}.`);
+  }).catch(error => announce(error.message));
 }
 
-function selectNode(node, record) {
-  const graph = graphFor();
-  state.selected = node;
-  state.view = { kind: 'node' };
-  nodeAncestors(graph, node).forEach(function (parent) { state.openIds.add(parent.id); });
-  if (structuralChildren(graph, node).length) state.openIds.add(node.id);
-  if (record !== false) recordHistory();
-  renderWorkspace();
+function selectNavigation(item) { clearSearch(); state.selected = item; state.viewer.node = item; state.viewer.trail = ancestors(item); remember(item); renderNavigation(); renderViewer(); renderSide(); }
+function openSearchResult(id) { const item = node(id); if (!item) return; state.search.active = false; state.selected = item; expandPath(item); state.viewer.node = item; state.viewer.trail = ancestors(item); remember(item); renderNavigation(); renderViewer(); renderSide(); }
+
+function setupEvents() {
+  $('homeButton').addEventListener('click', () => { $('application').hidden = true; $('home').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('regulationTiles').addEventListener('click', event => { const tile = event.target.closest('[data-regulation]'); if (tile) choose(tile.dataset.regulation); });
+  $('regulationSelect').addEventListener('change', event => choose(event.target.value));
+  $('searchInput').addEventListener('input', event => { $('searchButton').disabled = event.target.value.trim().length < 2; });
+  $('searchInput').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); runSearch($('searchInput').value); } });
+  $('searchButton').addEventListener('click', () => runSearch($('searchInput').value));
+  $('recentTab').addEventListener('click', () => { state.historyTab = 'recent'; $('recentTab').classList.add('active'); $('favoritesTab').classList.remove('active'); $('historyPanel').classList.add('visible'); renderHistory(); });
+  $('favoritesTab').addEventListener('click', () => { state.historyTab = 'favorites'; $('favoritesTab').classList.add('active'); $('recentTab').classList.remove('active'); $('historyPanel').classList.add('visible'); renderHistory(); });
+  $('historyPanel').addEventListener('click', event => { const button = event.target.closest('[data-history]'); if (!button) return; const item = (state.historyTab === 'favorites' ? favorites() : searches())[Number(button.dataset.history)]; if (!item) return; $('historyPanel').classList.remove('visible'); if (state.historyTab === 'favorites') { const open = () => { const value = node(item.nodeId, item.reg); if (value) { state.selected = value; expandPath(value); state.viewer.node = value; state.viewer.trail = ancestors(value); remember(value); renderNavigation(); renderViewer(); renderSide(); } }; item.reg === state.regulation ? open() : loadGraph(item.reg).then(() => { choose(item.reg); setTimeout(open, 0); }); } else { item.reg === state.regulation ? runSearch(item.query) : loadGraph(item.reg).then(() => { choose(item.reg); setTimeout(() => runSearch(item.query), 0); }); } });
+  $('navigation').addEventListener('click', event => { const favorite = event.target.closest('[data-favorite]'); if (favorite) return toggleFavorite(node(favorite.dataset.favorite)); const toggle = event.target.closest('[data-toggle]'); if (toggle) { const item = node(toggle.dataset.toggle); if (state.expanded.has(item.id)) state.expanded.delete(item.id); else state.expanded.add(item.id); return renderNavigation(); } const title = event.target.closest('[data-nav]'); if (title) selectNavigation(node(title.dataset.nav)); });
+  $('viewer').addEventListener('click', event => { const result = event.target.closest('[data-result]'); if (result) return openSearchResult(result.dataset.result); const mode = event.target.closest('[data-search-view]'); if (mode) { state.search.view = mode.dataset.searchView; return renderSearchResults(); } const favorite = event.target.closest('[data-article-favorite]'); if (favorite) return toggleFavorite(node(favorite.dataset.articleFavorite)); const child = event.target.closest('[data-view-node]'); if (child) { const item = node(child.dataset.viewNode); state.viewer.node = item; state.viewer.trail = ancestors(item); remember(item); renderViewer(); return renderSide(); } const crumb = event.target.closest('[data-crumb]'); if (crumb) { const position = Number(crumb.dataset.crumb), item = state.viewer.trail[position]; state.viewer.node = item; state.viewer.trail = state.viewer.trail.slice(0, position + 1); remember(item); renderViewer(); return renderSide(); } });
+  $('collapseButton').addEventListener('click', () => { state.expanded.clear(); renderNavigation(); });
+  $('viewerBack').addEventListener('click', () => restore(-1)); $('viewerForward').addEventListener('click', () => restore(1)); $('viewerReset').addEventListener('click', () => choose('BAL'));
+  document.addEventListener('click', event => { if (!event.target.closest('.searchbar')) $('historyPanel').classList.remove('visible'); });
 }
 
-function selectLevel(type, record) {
-  state.selected = null;
-  state.view = { kind: 'level', type: type };
-  if (record !== false) recordHistory();
-  renderWorkspace();
+async function start() {
+  renderTiles(); $('regulationSelect').innerHTML = REGS.map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join(''); setupEvents();
+  await Promise.all(REGS.map(item => loadGraph(item.id).catch(error => { const tile = document.querySelector(`[data-regulation="${item.id}"]`); tile.querySelector('.regulationDetail').textContent = error.message; })));
 }
-
-function toggleFavorite(id) {
-  state.favorites = state.favorites.includes(id)
-    ? state.favorites.filter(function (item) { return item !== id; })
-    : state.favorites.concat(id);
-  document.getElementById('favoriteCount').textContent = state.favorites.length ? state.favorites.length + ' bewaard' : 'Nog geen favorieten';
-  renderWorkspace();
-  notify(state.favorites.includes(id) ? 'Artikel toegevoegd aan Favorieten.' : 'Artikel verwijderd uit Favorieten.');
-}
-
-async function openRegulation(id, level) {
-  try {
-    await loadGraph(id);
-    state.regulation = id;
-    state.openIds = new Set();
-    showWorkspace();
-    if (!level || level === 'regulation') selectRegulation(); else selectLevel(level);
-  } catch (error) {
-    notify(error.message);
-  }
-}
-
-function globalSearch() {
-  const query = document.getElementById('searchInput').value.trim().toLocaleLowerCase('nl');
-  const scope = document.getElementById('searchScope').value;
-  const resultBox = document.getElementById('searchResults');
-  if (!query) {
-    resultBox.innerHTML = '';
-    return;
-  }
-  const graphs = scope === 'ALL' ? Array.from(state.graphs.values()) : [graphFor(scope)].filter(Boolean);
-  const results = graphs.flatMap(function (graph) {
-    return graph.nodes
-      .filter(function (node) { return STRUCTURAL_TYPES.has(node.type); })
-      .filter(function (node) {
-        return (String(node.number || '') + ' ' + String(node.title || '') + ' ' + String(node.text || '')).toLocaleLowerCase('nl').includes(query);
-      })
-      .map(function (node) { return { graph: graph, node: node }; });
-  }).sort(function (left, right) {
-    return compareNodes(left.node, right.node);
-  }).slice(0, 20);
-
-  resultBox.innerHTML = '';
-  if (!results.length) {
-    resultBox.innerHTML = '<p>Geen resultaat in de geladen BAL- en BKL-gegevens. Probeer een woord uit de regeling of een artikelnummer.</p>';
-    return;
-  }
-  results.forEach(function (item) {
-    const button = document.createElement('button');
-    button.className = 'search-result';
-    button.type = 'button';
-    button.innerHTML = '<strong>' + item.graph.regulation.id + ' · ' + escapeHtml(nodeTitle(item.node)) + '</strong><span>' + escapeHtml(kindLabel(item.node.type)) + ' · open volledige tekst</span>';
-    button.addEventListener('click', function () {
-      state.regulation = item.graph.regulation.id;
-      state.openIds = new Set();
-      showWorkspace();
-      selectNode(item.node);
-    });
-    resultBox.append(button);
-  });
-}
-
-document.querySelectorAll('[data-regulation]').forEach(function (tile) {
-  tile.addEventListener('click', function (event) {
-    const target = event.target.closest('[data-open]');
-    openRegulation(tile.dataset.regulation, target ? target.dataset.open : 'regulation');
-  });
-});
-document.getElementById('globalSearch').addEventListener('submit', function (event) {
-  event.preventDefault();
-  globalSearch();
-});
-document.getElementById('searchInput').addEventListener('input', globalSearch);
-document.getElementById('collapseButton').addEventListener('click', function () {
-  state.openIds.clear();
-  renderNavigation();
-});
-viewerBack.addEventListener('click', function () { restoreHistory(-1); });
-viewerForward.addEventListener('click', function () { restoreHistory(1); });
-document.getElementById('viewerReset').addEventListener('click', function () { selectRegulation(); });
-document.querySelectorAll('[data-action]').forEach(function (button) {
-  button.addEventListener('click', function () {
-    const action = button.dataset.action;
-    if (action === 'home') {
-      workspace.hidden = true;
-      homeView.hidden = false;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    if (action === 'favorites') {
-      notify(state.favorites.length ? 'Favorieten in GUI2: ' + state.favorites.join(', ') + '.' : 'Nog geen favorieten. Open een artikel en kies “Favoriet maken”.');
-      return;
-    }
-    if (action === 'recent') {
-      document.getElementById('searchInput').value = state.recents[0];
-      globalSearch();
-      notify('De meest recente zoekopdracht staat klaar in het zoekveld.');
-      return;
-    }
-    if (action === 'appendices') {
-      openRegulation('BAL', 'appendix');
-      return;
-    }
-    notify('GUI2: “' + button.textContent.trim() + '” blijft in deze afzonderlijke proefomgeving zichtbaar; de bestaande functie wordt pas na uw beoordeling aangesloten.');
-  });
-});
-
-loadAllGraphs();
+start();
