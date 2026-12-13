@@ -25,7 +25,9 @@ jobs:
         with:
           node-version: 22
       - name: Controleer JavaScript
-        run: node --check gui2/gui2.js
+        run: |
+          node --check gui2/gui2.js
+          node --check gui2/article-notes.js
       - name: Controleer juridische bronkopieën
         run: node tools/verify_gui2_data.mjs
 

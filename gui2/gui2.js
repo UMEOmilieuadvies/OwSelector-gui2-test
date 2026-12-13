@@ -107,7 +107,7 @@ function ownText(item) { return String(item?.text || '').trim(); }
 function fullText(item) { const parts = []; const visit = current => { if (ownText(current)) parts.push(ownText(current)); children(current).forEach(visit); }; visit(item); return [...new Set(parts)].join('\n\n'); }
 function textBlock(text) { const parts = String(text || '').split(/\n{2,}/).map(part => part.trim()).filter(Boolean); return parts.length ? `<div class="legalText">${parts.map(part => `<p>${esc(part)}</p>`).join('')}</div>` : '<div class="empty">Geen tekst beschikbaar.</div>'; }
 function breadcrumbs() { return `<div class="breadcrumb"><button class="crumbButton" type="button" data-crumb-reg="true">${esc(reg().name)}</button>${state.viewer.trail.map((item, index) => `<span class="crumbSep">›</span><button class="crumbButton" type="button" data-crumb="${index}">${esc(label(item))}</button>`).join('')}</div>`; }
-function articleView(item) { return `<section class="articleView"><div class="articleTop"><div class="legalHead">${esc(label(item))}</div><div class="articleActions"><button class="favorite" type="button" data-article-favorite="${esc(item.id)}">${isFavorite(item) ? '★ Favoriet' : '☆ Favoriet'}</button></div></div>${textBlock(fullText(item))}</section>`; }
+function articleView(item) { const noteUrl = `article-notes.html?regeling=${encodeURIComponent(item.regId)}&artikel=${encodeURIComponent(number(item))}`; return `<section class="articleView"><div class="articleTop"><div class="legalHead">${esc(label(item))}</div><div class="articleActions"><button class="favorite" type="button" data-article-favorite="${esc(item.id)}">${isFavorite(item) ? '★ Favoriet' : '☆ Favoriet'}</button><a class="articleNote" href="${noteUrl}" target="_blank" rel="noopener">Nota van toelichting</a></div></div>${textBlock(fullText(item))}</section>`; }
 function appendixView(item) { return `<section class="appendixView"><h2>Bijlage ${esc(number(item))}</h2><p>${esc(String(item.title || '').replace(/^\(|\)$/g, ''))}</p><pre>${esc(fullText(item))}</pre></section>`; }
 function nodeView(item) {
   if (type(item) === 'article') return articleView(item);
@@ -124,7 +124,7 @@ function renderViewer() {
 }
 function renderSide() {
   if (!state.viewer.node) { $('side').innerHTML = '<div class="empty">Bijlagen, gekoppelde tabellen en terugverwijzingen verschijnen hier.</div>'; return; }
-  $('side').innerHTML = `<div class="sideTitle">${esc(label(state.viewer.node))}</div><div class="sideText">De volledige geselecteerde tekst staat in kolom 2.</div><div class="sideNotice">De zelfstandige GUI2-bronkopieën bevatten nog geen verwijzingsindex. Daarom toont deze kolom nog geen officiële terugverwijzingen, tabellen of NvT-koppelingen.</div>`;
+  $('side').innerHTML = `<div class="sideTitle">${esc(label(state.viewer.node))}</div><div class="sideText">De volledige geselecteerde tekst staat in kolom 2.</div><div class="sideNotice">De NvT-knop staat bij ieder artikel in kolom 2. De zelfstandige verwijzingsindex voor tabellen en terugverwijzingen volgt apart.</div>`;
 }
 
 function clearSearch() { state.search = { active: false, query: '', results: [], view: 'grouped' }; $('searchInput').value = ''; $('searchButton').disabled = true; }

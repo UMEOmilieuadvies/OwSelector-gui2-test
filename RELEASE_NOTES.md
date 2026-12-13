@@ -1,5 +1,9 @@
 # Releasenotities
 
+## 0.4.0-gui2-test — 13 december 2026
+
+De nota van toelichting is nu ook zelfstandig beschikbaar in GUI2. Ieder artikel in BAL en BKL heeft in kolom 2 een knop **Nota van toelichting**. Die opent een eigen GUI2-pagina met de officieel gekoppelde artikelsgewijze toelichting, inclusief een directe link naar de officiële vindplaats. De NvT-cache is een vaste lokale bronkopie: GUI2 blijft volledig los van test, productie en Supabase.
+
 ## 0.3.0-gui2-test — 13 december 2026
 
 GUI2 is nu volledig zelfstandig. De start bestaat uitsluitend uit een eenvoudige keuze tussen BAL en BKL. Daarna opent binnen dezelfde GUI2-site de vertrouwde drieluikweergave: navigatie, volledige juridische tekst en context. GUI2 gebruikt eigen lokale bronkopieën en eigen browseropslag; er is geen koppeling met de bestaande testsite, productie of Supabase. De publicatiecontrole laat een dergelijke koppeling voortaan falen.
