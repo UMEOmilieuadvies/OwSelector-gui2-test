@@ -163,6 +163,23 @@ function choose(id) {
 function selectNavigation(item) { clearSearch(); state.selected = item; state.viewer.node = item; state.viewer.trail = ancestors(item); remember(item); renderNavigation(); renderViewer(); renderSide(); }
 function openSearchResult(id) { const item = node(id); if (!item) return; state.search.active = false; state.selected = item; expandPath(item); state.viewer.node = item; state.viewer.trail = ancestors(item); remember(item); renderNavigation(); renderViewer(); renderSide(); }
 
+function setupResize() {
+  let mode = null, start = 0, width = 0;
+  document.querySelectorAll('.resizer').forEach(handle => handle.addEventListener('mousedown', event => {
+    mode = handle.dataset.resize;
+    start = event.clientX;
+    width = $(mode === 'nav' ? 'navigationPanel' : 'viewerPanel').getBoundingClientRect().width;
+    document.body.classList.add('resizing');
+    event.preventDefault();
+  }));
+  document.addEventListener('mousemove', event => {
+    if (!mode) return;
+    const panel = $(mode === 'nav' ? 'navigationPanel' : 'viewerPanel');
+    panel.style.width = `${Math.max(mode === 'nav' ? 180 : 280, width + event.clientX - start)}px`;
+  });
+  document.addEventListener('mouseup', () => { mode = null; document.body.classList.remove('resizing'); });
+}
+
 function setupEvents() {
   $('homeButton').addEventListener('click', () => { $('application').hidden = true; $('home').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('regulationTiles').addEventListener('click', event => { const tile = event.target.closest('[data-regulation]'); if (tile) choose(tile.dataset.regulation); });
@@ -181,7 +198,7 @@ function setupEvents() {
 }
 
 async function start() {
-  renderTiles(); $('regulationSelect').innerHTML = REGS.map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join(''); setupEvents();
+  renderTiles(); $('regulationSelect').innerHTML = REGS.map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join(''); setupEvents(); setupResize();
   await Promise.all(REGS.map(item => loadGraph(item.id).catch(error => { const tile = document.querySelector(`[data-regulation="${item.id}"]`); tile.querySelector('.regulationDetail').textContent = error.message; })));
 }
 start();

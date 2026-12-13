@@ -1,5 +1,9 @@
 # Releasenotities
 
+## 0.5.0-gui2-test — 13 december 2026
+
+De vertrouwde applicatieschil is hersteld. Na de tegelkeuze heeft GUI2 weer dezelfde topbalk, zoekbalk, vaste drieluikweergave, paneelkoppen en versleepbare kolommen als de bestaande zoeker. De tegelstart en de zelfstandige lokale bronkopieën blijven bestaan.
+
 ## 0.4.0-gui2-test — 13 december 2026
 
 De nota van toelichting is nu ook zelfstandig beschikbaar in GUI2. Ieder artikel in BAL en BKL heeft in kolom 2 een knop **Nota van toelichting**. Die opent een eigen GUI2-pagina met de officieel gekoppelde artikelsgewijze toelichting, inclusief een directe link naar de officiële vindplaats. De NvT-cache is een vaste lokale bronkopie: GUI2 blijft volledig los van test, productie en Supabase.

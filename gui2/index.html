@@ -8,43 +8,42 @@
 </head>
 <body>
   <a class="skip-link" href="#home">Ga naar de regelingen</a>
-  <header class="site-header">
+  <header class="topbar">
     <div>
-      <strong>Omgevingswet Zoeker</strong>
-      <span>GUI2-test · zelfstandige proefomgeving</span>
+      <h1>Omgevingswet Zoeker <span class="version">GUI2-test</span></h1>
+      <div class="tagline">Op weg naar een veilige en gezonde leefomgeving</div>
     </div>
-    <button id="homeButton" type="button">Andere regeling kiezen</button>
+    <nav><button id="homeButton" type="button">Home</button></nav>
   </header>
 
-  <main>
-    <section id="home" class="home" aria-labelledby="homeTitle">
-      <p class="eyebrow">Regeling kiezen</p>
-      <h1 id="homeTitle">Waar wilt u zoeken?</h1>
-      <p class="lead">Kies een regeling. Daarna opent dezelfde vertrouwde drieluikweergave als in de Omgevingswet Zoeker.</p>
-      <p class="notice">Deze GUI2-test is volledig zelfstandig: eigen bronkopieën, eigen browseropslag en geen koppeling met test, productie of Supabase.</p>
-      <div id="regulationTiles" class="tiles" aria-live="polite"></div>
-    </section>
+  <section id="home" class="home" aria-labelledby="homeTitle">
+    <p class="eyebrow">Regeling kiezen</p>
+    <h2 id="homeTitle">Waar wilt u zoeken?</h2>
+    <p class="lead">Kies een regeling. Daarna opent dezelfde vertrouwde drieluikweergave als in de Omgevingswet Zoeker.</p>
+    <p class="notice">Deze GUI2-test is volledig zelfstandig: eigen bronkopieën, eigen browseropslag en geen koppeling met test, productie of Supabase.</p>
+    <div id="regulationTiles" class="tiles" aria-live="polite"></div>
+  </section>
 
-    <section id="application" class="application" hidden aria-label="Omgevingswet Zoeker GUI2">
-      <div class="searchbar">
+  <section id="application" class="application" hidden aria-label="Omgevingswet Zoeker GUI2">
+    <section class="searchbar" aria-label="Zoeken">
         <div class="searchrow">
           <div class="searchinputwrap">
             <input id="searchInput" type="search" maxlength="50" autocomplete="off" placeholder="Zoek in regeling…" aria-describedby="searchHint">
           </div>
           <button id="searchButton" type="button" disabled>Zoeken</button>
-          <select id="regulationSelect" aria-label="Regeling"></select>
+          <div class="regulationPicker"><select id="regulationSelect" aria-label="Regeling"></select></div>
         </div>
-        <p id="searchHint">Zoek op woorden, artikelnummer of begrip. Gebruik de juiste spelling en woordvorm; de volgorde van woorden maakt niet uit.</p>
-        <div class="historyTabs" aria-label="Zoekgeschiedenis en favorieten">
+        <p id="searchHint" class="searchHint">Zoek op woorden, artikelnummer of begrip. Gebruik de juiste spelling en woordvorm; de volgorde van woorden maakt niet uit.</p>
+        <div class="searchtabs" aria-label="Zoekgeschiedenis en favorieten">
           <button id="recentTab" class="active" type="button">Recente zoekopdrachten</button>
           <button id="favoritesTab" type="button">Favorieten</button>
         </div>
         <div id="historyPanel" class="historyPanel"></div>
-      </div>
+    </section>
 
-      <div class="columns">
-        <aside class="panel navigationPanel" aria-labelledby="navigationHeading">
-          <header class="panelHeading">
+    <main id="workspace" class="workspace">
+        <section id="navigationPanel" class="panel navPanel" aria-labelledby="navigationHeading">
+          <header>
             <div>
               <strong id="navigationHeading">1. Navigatie</strong>
               <span id="navRegulationLabel"></span>
@@ -52,12 +51,13 @@
             <button id="collapseButton" type="button">Klap alles in</button>
           </header>
           <div id="navigation" class="scroll"></div>
-        </aside>
+        </section>
+        <div class="resizer" data-resize="nav" title="Kolombreedte aanpassen"></div>
 
-        <section class="panel viewerPanel" aria-labelledby="viewerHeading">
-          <header class="panelHeading viewerHeading">
+        <section id="viewerPanel" class="panel viewerPanel" aria-labelledby="viewerHeading">
+          <header>
             <strong id="viewerHeading">2. Resultaat</strong>
-            <div class="viewerControls">
+            <div class="viewerHistoryControls">
               <button id="viewerBack" type="button" aria-label="Vorige keuze" title="Vorige keuze">←</button>
               <button id="viewerForward" type="button" aria-label="Volgende keuze" title="Volgende keuze">→</button>
               <button id="viewerReset" type="button" aria-label="Begin opnieuw" title="Begin opnieuw">↺</button>
@@ -67,16 +67,16 @@
           </header>
           <div id="viewer" class="scroll"></div>
         </section>
+        <div class="resizer" data-resize="viewer" title="Kolombreedte aanpassen"></div>
 
-        <aside class="panel sidePanel" aria-labelledby="sideHeading">
-          <header class="panelHeading"><strong id="sideHeading">3. Overig</strong></header>
+        <section id="sidePanel" class="panel sidePanel" aria-labelledby="sideHeading">
+          <header><strong id="sideHeading">3. Overig</strong></header>
           <div id="side" class="scroll"></div>
-        </aside>
-      </div>
-    </section>
-  </main>
+        </section>
+    </main>
+  </section>
 
-  <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
+  <div id="status" class="status" aria-live="polite"></div>
   <script src="gui2.js"></script>
 </body>
 </html>
