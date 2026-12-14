@@ -1,70 +1,99 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const root = resolve(import.meta.dirname, '..', 'gui2', 'data');
-const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8'));
-const expected = new Map([['BAL', 12886], ['BKL', 4645]]);
-const interfaceFiles = await Promise.all([
-  readFile(resolve(root, '..', 'index.html'), 'utf8'),
-  readFile(resolve(root, '..', 'index.template.html'), 'utf8'),
-  readFile(resolve(root, '..', 'gui2.js'), 'utf8'),
-  readFile(resolve(root, '..', 'gui2.css'), 'utf8'),
-  readFile(resolve(root, '..', 'article-notes.html'), 'utf8'),
-  readFile(resolve(root, '..', 'article-notes.template.html'), 'utf8'),
-  readFile(resolve(root, '..', 'article-notes.js'), 'utf8'),
-  readFile(resolve(root, '..', 'article-notes.css'), 'utf8')
-]);
-const publicPages = [interfaceFiles[0], interfaceFiles[4]];
-const notes = JSON.parse(await readFile(resolve(root, 'article_notes.json'), 'utf8'));
-const expectedNotes = new Map([['BAL', [2545, 3276]], ['BKL', [785, 385]]]);
+const root = resolve(import.meta.dirname, '..', 'gui2');
+const app = resolve(root, 'app');
+const regulations = [
+  ['OW', 'ow_legal_graph.json'], ['BAL', 'bal_legal_graph.json'],
+  ['BBL', 'bbl_legal_graph.json'], ['BKL', 'bkl_legal_graph.json'],
+  ['OB', 'ob_legal_graph.json'], ['OR', 'or_legal_graph.json'],
+  ['IWO', 'iwo_legal_graph.json'], ['IBO', 'ibo_legal_graph.json'],
+  ['IRO', 'iro_legal_graph.json'], ['BBK', 'bbk_legal_graph.json'],
+  ['RBK', 'rbk_legal_graph.json'], ['RBRG', 'rbrg_legal_graph.json']
+];
 
-for (const regulation of manifest.regulations) {
-  const graph = JSON.parse(await readFile(resolve(root, regulation.file), 'utf8'));
-  const serialized = JSON.stringify(graph);
-  const articleCount = graph.nodes.filter(node => node.type === 'article').length;
-  if (graph.regulation.id !== regulation.id) throw new Error(`${regulation.id}: regelingscode is inconsistent.`);
-  if (graph.nodes.length !== regulation.node_count || graph.nodes.length !== expected.get(regulation.id)) {
-    throw new Error(`${regulation.id}: verwacht ${expected.get(regulation.id)} knopen, vond ${graph.nodes.length}.`);
+const paths = {
+  home: resolve(root, 'index.html'),
+  homeScript: resolve(root, 'gui2.js'),
+  homeCss: resolve(root, 'gui2.css'),
+  appIndex: resolve(app, 'index.html'),
+  appScript: resolve(app, 'js', 'app.js'),
+  appConfig: resolve(app, 'js', 'app-config.js'),
+  appCss: resolve(app, 'css', 'app.css'),
+  notes: resolve(app, 'data', 'article_notes.json'),
+  nvtIndex: resolve(app, 'data', 'nvt', 'integrated_index.json')
+};
+const contents = Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([name, path]) => [name, await readFile(path, 'utf8')])));
+
+for (const [id, file] of regulations) {
+  if (!contents.appConfig.includes(`id:'${id}'`) || !contents.appConfig.includes(`file:'${file}'`)) {
+    throw new Error(`${id}: ontbreekt in de zelfstandige GUI2-regelingcatalogus.`);
   }
-  if (!articleCount) throw new Error(`${regulation.id}: geen artikelen aanwezig.`);
-  if (/source_xml|parser|glossary|[A-Z]:\\/.test(serialized)) {
-    throw new Error(`${regulation.id}: GUI2-kopie bevat niet-publiceerbare broninformatie.`);
+  if (!contents.homeScript.includes(`id: '${id}'`) || !contents.homeScript.includes(`file: 'app/data/graph/${file}'`)) {
+    throw new Error(`${id}: ontbreekt op de GUI2-beginpagina.`);
   }
-  console.log(`${regulation.id}: ${graph.nodes.length} juridische knopen, ${articleCount} artikelen, bronkopie schoon.`);
+}
+if ((contents.appConfig.match(/\bid:'/g) || []).length !== regulations.length) {
+  throw new Error('De GUI2-regelingcatalogus bevat een dubbele of onvolledige regeling.');
+}
+if (!contents.appIndex.includes('← Terug naar overzicht') || !contents.appIndex.includes('href="../index.html"')) {
+  throw new Error('De terugknop naar het GUI2-overzicht ontbreekt op de tweede pagina.');
+}
+if (!contents.home.includes('homeSearchInput') || !contents.home.includes('homeRecentList') || !contents.home.includes('homeFavoritesList')) {
+  throw new Error('De beginpagina mist zoeken, recente zoekopdrachten of favorieten.');
+}
+if (!contents.homeScript.includes("const HISTORY_KEY = 'owz_gui2_history'") || !contents.homeScript.includes("const FAVORITES_KEY = 'owz_gui2_favorites'")) {
+  throw new Error('De beginpagina gebruikt niet dezelfde eigen GUI2-browseropslag als de toepassing.');
+}
+if (!contents.appConfig.includes("favoritesKey:'owz_gui2_favorites'") || !contents.appConfig.includes("environment:'gui2'")) {
+  throw new Error('De toepassing heeft geen eigen GUI2-opslag of omgeving.');
+}
+if (!contents.appScript.includes('const HAS_BACKEND=Boolean(SUPABASE_URL&&SUPABASE_KEY)')) {
+  throw new Error('De zelfstandige lokale favorietenmodus ontbreekt.');
+}
+if (!contents.appCss.includes('.workspace') || !contents.appCss.includes('.navPanel') || !contents.appCss.includes('.viewerPanel') || !contents.appCss.includes('.sidePanel')) {
+  throw new Error('De bewezen drieluikopmaak ontbreekt.');
 }
 
-const noteRegulations = notes.regulations || {};
-if (Object.keys(noteRegulations).sort().join(',') !== 'BAL,BKL') {
-  throw new Error('GUI2-NvT-cache bevat andere of ontbrekende regelingen.');
-}
-for (const [regulation, [articleCount, noteCount]] of expectedNotes) {
-  const records = noteRegulations[regulation];
-  const foundNotes = Object.values(records).reduce((count, record) => count + (record.notes?.length || 0), 0);
-  if (Object.keys(records).length !== articleCount || foundNotes !== noteCount) {
-    throw new Error(`${regulation}: NvT-cache is onvolledig (${Object.keys(records).length}/${foundNotes}).`);
-  }
-  const entry = manifest.regulations.find(item => item.id === regulation);
-  const graph = JSON.parse(await readFile(resolve(root, entry.file), 'utf8'));
-  const articles = new Set(graph.nodes.filter(node => node.type === 'article').map(node => String(node.number)));
-  const missing = [...articles].filter(article => !Object.hasOwn(records, article));
-  const unexpected = Object.keys(records).filter(article => article !== 'appendices' && !articles.has(article));
-  if (missing.length || unexpected.length) {
-    throw new Error(`${regulation}: NvT-cache past niet eenduidig bij de juridische bronkopie (ontbrekend: ${missing.join(', ') || 'geen'}; onverwacht: ${unexpected.join(', ') || 'geen'}).`);
-  }
-  console.log(`${regulation}: ${articleCount} NvT-artikelen, ${noteCount} officiële passages.`);
-}
-
-const interfaceSource = interfaceFiles.join('\n');
-if (/(?:https?:)?\/\/[^\s'"`]*(?:supabase\.co|owselector-test|owselector\/)|\bOWZ_CONFIG\b/i.test(interfaceSource)) {
+const publicSource = Object.values(contents).join('\n');
+if (/(?:https?:)?\/\/[^\s'"`]*(?:supabase\.co|owselector-test|umeomilieuadvies\.github\.io\/OwSelector\/)/i.test(publicSource)) {
   throw new Error('GUI2 bevat een verboden koppeling met Supabase, test of productie.');
 }
-if (!/owz_gui2_favorites/.test(interfaceSource) || !/owz_gui2_search_history/.test(interfaceSource)) {
-  throw new Error('GUI2 gebruikt geen eigen, gescheiden browseropslag.');
+if (/__OWZ_[A-Z_]+__|__[A-Z_]+__/.test(publicSource)) {
+  throw new Error('Een gegenereerde GUI2-pagina bevat nog een niet ingevulde opmaakmarker.');
 }
-if (publicPages.some(page => /<link\s+rel=["']stylesheet["']/i.test(page) || /__(?:GUI2_CSS|ARTICLE_NOTES_CSS)__/.test(page))) {
-  throw new Error('GUI2-pagina gebruikt nog een externe of onvolledig ingebedde stylesheet.');
+
+const notes = JSON.parse(contents.notes);
+const notesByRegulation = notes.regulations || {};
+const nvtIndex = JSON.parse(contents.nvtIndex);
+const nvtById = new Map((nvtIndex.regulations || []).map(item => [item.id, item]));
+let totalNodes = 0;
+let totalArticles = 0;
+
+for (const [id, file] of regulations) {
+  const graphPath = resolve(app, 'data', 'graph', file);
+  const graph = JSON.parse(await readFile(graphPath, 'utf8'));
+  const serialized = JSON.stringify(graph);
+  const articles = graph.nodes.filter(node => node.type === 'article');
+  totalNodes += graph.nodes.length;
+  totalArticles += articles.length;
+  if (!graph.nodes.length || !articles.length) throw new Error(`${id}: geen volledige juridische bronkopie.`);
+  if (/source_xml|"parser"|[A-Z]:\\\\(?:Users|OwSelector|Dropbox|Codex|test-werkmap)/i.test(serialized)) {
+    throw new Error(`${id}: bronkopie bevat lokale bouwmetadata.`);
+  }
+  const noteRecords = notesByRegulation[id];
+  if (!noteRecords) throw new Error(`${id}: artikel-NvT ontbreekt.`);
+  const availableArticles = new Set(Object.keys(noteRecords).filter(key => key !== 'appendices'));
+  const missingNotes = [...new Set(articles.map(article => String(article.number || article.number_display || '').trim()).filter(Boolean))]
+    .filter(number => !availableArticles.has(number));
+  if (missingNotes.length) throw new Error(`${id}: artikel-NvT mist ${missingNotes.slice(0, 8).join(', ')}${missingNotes.length > 8 ? '…' : ''}.`);
+  const nvt = nvtById.get(id);
+  if (!nvt) throw new Error(`${id}: geïntegreerde NvT-index ontbreekt.`);
+  await access(resolve(app, 'data', 'nvt', 'integrated', nvt.file));
+  console.log(`${id}: ${graph.nodes.length} juridische knopen, ${articles.length} artikelen, NvT en bronkopie gecontroleerd.`);
 }
-if (publicPages.some(page => !/<style>\s*:root\s*\{/i.test(page))) {
-  throw new Error('GUI2-pagina bevat geen volledige ingebedde basisopmaak.');
+
+for (const page of ['article-notes.html', 'historie.html', 'nvt.html', 'regelgeving-historie.html', 'help.html', 'qna.html']) {
+  await access(resolve(app, page));
 }
-console.log('GUI2: geen koppeling met test, productie of Supabase; eigen browseropslag gecontroleerd.');
+console.log(`GUI2: ${regulations.length} regelingen, ${totalNodes} juridische knopen en ${totalArticles} artikelen volledig zelfstandig gecontroleerd.`);

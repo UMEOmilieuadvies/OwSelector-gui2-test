@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "regulations": {
+    "OW": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-07-01",
+      "bwb_id": "BWBR0037885"
+    },
+    "BAL": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-11-20",
+      "bwb_id": "BWBR0041330"
+    },
+    "BBL": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-09-24",
+      "bwb_id": "BWBR0041297"
+    },
+    "BKL": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-10-01",
+      "bwb_id": "BWBR0041313"
+    },
+    "OB": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-10-01",
+      "bwb_id": "BWBR0041278"
+    },
+    "OR": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-11-21",
+      "bwb_id": "BWBR0045528"
+    },
+    "IWO": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-07-01",
+      "bwb_id": "BWBR0043660"
+    },
+    "IBO": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-10-01",
+      "bwb_id": "BWBR0044923"
+    },
+    "IRO": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-11-21",
+      "bwb_id": "BWBR0044722"
+    },
+    "BBK": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-10-01",
+      "bwb_id": "BWBR0022929"
+    },
+    "RBK": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-11-21",
+      "bwb_id": "BWBR0047808"
+    },
+    "RBRG": {
+      "imported_on": "2026-12-07",
+      "official_version_date": "2026-11-21",
+      "bwb_id": "BWBR0020104"
+    }
+  }
+}

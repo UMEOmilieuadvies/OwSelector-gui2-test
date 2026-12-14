@@ -25,11 +25,22 @@ jobs:
         with:
           node-version: 22
       - name: Bouw zelfstandige pagina's
-        run: node tools/build_gui2_pages.mjs
+        run: |
+          node tools/sanitize_gui2_graphs.mjs
+          node tools/build_gui2_pages.mjs
       - name: Controleer JavaScript
         run: |
           node --check gui2/gui2.js
-          node --check gui2/article-notes.js
+          node --check gui2/app/js/app-config.js
+          node --check gui2/app/js/app-behavior.js
+          node --check gui2/app/js/app-navigation.js
+          node --check gui2/app/js/app-data-loading.js
+          node --check gui2/app/js/app-viewer.js
+          node --check gui2/app/js/app.js
+          node --check gui2/app/js/article-notes.js
+          node --check gui2/app/js/article-history.js
+          node --check gui2/app/js/nvt.js
+          node --check gui2/app/js/regulation-publication-history.js
       - name: Controleer juridische bronkopieën
         run: node tools/verify_gui2_data.mjs
 
@@ -47,7 +58,9 @@ jobs:
         with:
           node-version: 22
       - name: Bouw zelfstandige pagina's
-        run: node tools/build_gui2_pages.mjs
+        run: |
+          node tools/sanitize_gui2_graphs.mjs
+          node tools/build_gui2_pages.mjs
       - name: Configureer Pages
         uses: actions/configure-pages@v5
         with:
