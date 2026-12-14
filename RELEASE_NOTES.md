@@ -1,5 +1,9 @@
 # Releasenotities
 
+## 0.5.0a-gui2-test — 14 december 2026
+
+Herstelpublicatie. De opmaak van GUI2 is nu rechtstreeks in de hoofd- en NvT-pagina ingebed. Daarmee is de weergave niet meer afhankelijk van een los stylesheet-bestand dat door een browser kan worden geblokkeerd of verkeerd gecachet.
+
 ## 0.5.0-gui2-test — 13 december 2026
 
 De vertrouwde applicatieschil is hersteld. Na de tegelkeuze heeft GUI2 weer dezelfde topbalk, zoekbalk, vaste drieluikweergave, paneelkoppen en versleepbare kolommen als de bestaande zoeker. De tegelstart en de zelfstandige lokale bronkopieën blijven bestaan.

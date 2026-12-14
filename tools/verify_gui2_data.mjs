@@ -6,12 +6,15 @@ const manifest = JSON.parse(await readFile(resolve(root, 'manifest.json'), 'utf8
 const expected = new Map([['BAL', 12886], ['BKL', 4645]]);
 const interfaceFiles = await Promise.all([
   readFile(resolve(root, '..', 'index.html'), 'utf8'),
+  readFile(resolve(root, '..', 'index.template.html'), 'utf8'),
   readFile(resolve(root, '..', 'gui2.js'), 'utf8'),
   readFile(resolve(root, '..', 'gui2.css'), 'utf8'),
   readFile(resolve(root, '..', 'article-notes.html'), 'utf8'),
+  readFile(resolve(root, '..', 'article-notes.template.html'), 'utf8'),
   readFile(resolve(root, '..', 'article-notes.js'), 'utf8'),
   readFile(resolve(root, '..', 'article-notes.css'), 'utf8')
 ]);
+const publicPages = [interfaceFiles[0], interfaceFiles[4]];
 const notes = JSON.parse(await readFile(resolve(root, 'article_notes.json'), 'utf8'));
 const expectedNotes = new Map([['BAL', [2545, 3276]], ['BKL', [785, 385]]]);
 
@@ -57,5 +60,11 @@ if (/(?:https?:)?\/\/[^\s'"`]*(?:supabase\.co|owselector-test|owselector\/)|\bOW
 }
 if (!/owz_gui2_favorites/.test(interfaceSource) || !/owz_gui2_search_history/.test(interfaceSource)) {
   throw new Error('GUI2 gebruikt geen eigen, gescheiden browseropslag.');
+}
+if (publicPages.some(page => /<link\s+rel=["']stylesheet["']/i.test(page) || /__(?:GUI2_CSS|ARTICLE_NOTES_CSS)__/.test(page))) {
+  throw new Error('GUI2-pagina gebruikt nog een externe of onvolledig ingebedde stylesheet.');
+}
+if (publicPages.some(page => !/<style>\s*:root\s*\{/i.test(page))) {
+  throw new Error('GUI2-pagina bevat geen volledige ingebedde basisopmaak.');
 }
 console.log('GUI2: geen koppeling met test, productie of Supabase; eigen browseropslag gecontroleerd.');

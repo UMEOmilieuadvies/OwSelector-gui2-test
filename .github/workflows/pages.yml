@@ -24,6 +24,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Bouw zelfstandige pagina's
+        run: node tools/build_gui2_pages.mjs
       - name: Controleer JavaScript
         run: |
           node --check gui2/gui2.js
@@ -40,6 +42,12 @@ jobs:
     steps:
       - name: Haal broncode op
         uses: actions/checkout@v4
+      - name: Stel Node.js in
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bouw zelfstandige pagina's
+        run: node tools/build_gui2_pages.mjs
       - name: Configureer Pages
         uses: actions/configure-pages@v5
         with:
