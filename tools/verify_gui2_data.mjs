@@ -62,6 +62,9 @@ if (!contents.homeScript.includes("const regulationId = typeof regulation === 's
 if (!contents.homeScript.includes("const COLLECTION_CONFIRM_THRESHOLD = 50;") || !contents.homeScript.includes("count > COLLECTION_CONFIRM_THRESHOLD")) {
   throw new Error('GUI2 vraagt niet uitsluitend boven 50 paragrafen of artikelen om bevestiging.');
 }
+if (!contents.homeCss.includes('.homeDialogActions .primary:hover:not(:disabled), .homeDialogActions .primary:focus-visible { color: #fff; background: #0b4f91;')) {
+  throw new Error('De bevestigingsknop voor grote resultaten behoudt onvoldoende contrast bij hover of focus.');
+}
 if (!contents.home.includes('class="homeSavedMenu"') || !contents.homeCss.includes('.homeSavedPanel { position: absolute;') || !contents.homeCss.includes('.homeSavedPanel[hidden] { display: none; }')) {
   throw new Error('Recente zoekopdrachten en favorieten zijn geen afzonderlijke uitklaplijsten.');
 }
@@ -85,6 +88,9 @@ if (!contents.appScript.includes('state.navigation.selected=n;expandPath(n);rend
 }
 if (!contents.appCss.includes('#viewer>.regulationOverview,#viewer>.resultList,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}')) {
   throw new Error('Overzichtslijsten in kolom 2 hebben geen begrensde verticale scrollcontainer.');
+}
+if (!contents.appCss.includes('.panel>.scroll{flex:1 1 auto;min-height:0}')) {
+  throw new Error('De kolommen hebben geen begrensde flexhoogte voor verticaal scrollen.');
 }
 if (!contents.appCss.includes('.workspace') || !contents.appCss.includes('.navPanel') || !contents.appCss.includes('.viewerPanel') || !contents.appCss.includes('.sidePanel')) {
   throw new Error('De bewezen drieluikopmaak ontbreekt.');

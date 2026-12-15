@@ -74,6 +74,7 @@ button:disabled { cursor: default; opacity: .55; }
 .homeDialogActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .homeDialogActions button { min-width: 78px; padding: 8px 12px; }
 .homeDialogActions .primary { color: #fff; background: #145ea8; border-color: #145ea8; }
+.homeDialogActions .primary:hover:not(:disabled), .homeDialogActions .primary:focus-visible { color: #fff; background: #0b4f91; border-color: #0b4f91; }
 .status { min-height: 24px; padding: 4px 16px; color: #556775; background: #fff; border-top: 1px solid var(--line); font-size: 12px; }
 
 @media (max-width: 720px) {
@@ -154,6 +155,6 @@ button:disabled { cursor: default; opacity: .55; }
   </dialog>
 
   <div id="status" class="status" aria-live="polite"></div>
-  <script src="gui2.js?revision=0.8.0a-gui2-test"></script>
+  <script src="gui2.js?revision=0.8.0b-gui2-test"></script>
 </body>
 </html>

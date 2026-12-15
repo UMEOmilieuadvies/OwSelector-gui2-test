@@ -113,6 +113,8 @@ button[data-regulation-info],
   vertical-align:baseline!important;
 }
 
+/* GUI2: elk paneel krijgt een begrensde inhoudsruimte; kolom 2 scrolt daarin verticaal. */
+.panel{min-height:0}.panel>.scroll{flex:1 1 auto;min-height:0}
 /* GUI2: overzichtsknoppen openen de bijbehorende juridische niveaus in kolom 2. */
 .gui2Collection{display:grid;gap:10px}.gui2CollectionHeader{display:grid;gap:3px;padding:10px;border:1px solid #d2e0e8;border-radius:6px;background:#f5f9fc}.gui2CollectionHeader strong{color:#164e72}.gui2CollectionHeader span{color:#526f86;font-size:13px}.gui2CollectionList{display:grid;gap:5px}.gui2CollectionResult{width:100%;padding:9px 10px;color:#164e72;text-align:left;background:#fff;border-color:#d4dee6}.gui2CollectionResult:hover,.gui2CollectionResult:focus-visible{border-color:#8db3d6;background:#f7fbff}
 

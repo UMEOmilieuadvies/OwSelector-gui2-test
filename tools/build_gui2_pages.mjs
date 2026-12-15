@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..', 'gui2');
 const appRoot = resolve(root, 'app');
 const guiCss = await readFile(resolve(root, 'gui2.css'), 'utf8');
-const version = '0.8.0a-gui2-test';
+const version = '0.8.0b-gui2-test';
 
 async function render(directory, templateName, outputName, replacements) {
   let html = await readFile(resolve(directory, templateName), 'utf8');
