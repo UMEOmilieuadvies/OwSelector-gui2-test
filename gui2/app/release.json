@@ -1,7 +1,4 @@
 {
-  "version": "0.8.0-gui2-test",
-  "user_notes": [
-    "Recente zoekopdrachten en favorieten openen nu als uitklaplijsten.",
-    "Bij maximaal 50 paragrafen of artikelen opent de lijst direct; daarboven vraagt de toepassing eerst om bevestiging."
-  ]
+  "version": "0.8.0a-gui2-test",
+  "user_notes": []
 }

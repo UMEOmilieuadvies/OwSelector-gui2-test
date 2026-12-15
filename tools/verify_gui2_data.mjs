@@ -62,7 +62,7 @@ if (!contents.homeScript.includes("const regulationId = typeof regulation === 's
 if (!contents.homeScript.includes("const COLLECTION_CONFIRM_THRESHOLD = 50;") || !contents.homeScript.includes("count > COLLECTION_CONFIRM_THRESHOLD")) {
   throw new Error('GUI2 vraagt niet uitsluitend boven 50 paragrafen of artikelen om bevestiging.');
 }
-if (!contents.home.includes('class="homeSavedMenu"') || !contents.homeCss.includes('.homeSavedPanel { position: absolute;')) {
+if (!contents.home.includes('class="homeSavedMenu"') || !contents.homeCss.includes('.homeSavedPanel { position: absolute;') || !contents.homeCss.includes('.homeSavedPanel[hidden] { display: none; }')) {
   throw new Error('Recente zoekopdrachten en favorieten zijn geen afzonderlijke uitklaplijsten.');
 }
 if (/name: '[^']*\([A-Z]{2,5}(?:\s+\d{4})?\)'/.test(contents.homeScript)) {

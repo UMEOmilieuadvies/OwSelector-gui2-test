@@ -40,6 +40,7 @@ button:disabled { cursor: default; opacity: .55; }
 .homeSavedToggle { padding: 9px 12px; color: var(--ink); font-weight: 700; }
 .homeSavedToggle::after { content: '⌄'; margin-left: 8px; color: #145ea8; }
 .homeSavedToggle[aria-expanded="true"]::after { content: '⌃'; }
+.homeSavedPanel[hidden] { display: none; }
 .homeSavedPanel { position: absolute; top: calc(100% + 8px); left: 0; display: grid; gap: 8px; width: min(460px, calc(100vw - 32px)); max-height: min(340px, 50vh); overflow: auto; margin: 0; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 10px 24px #102a3f2b; }
 .homeSavedPanel h3 { margin: 0; color: var(--ink); font-size: 16px; }
 .homeSavedList { display: grid; gap: 6px; }

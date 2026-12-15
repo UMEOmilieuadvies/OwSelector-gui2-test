@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..', 'gui2');
 const appRoot = resolve(root, 'app');
 const guiCss = await readFile(resolve(root, 'gui2.css'), 'utf8');
-const version = '0.8.0-gui2-test';
+const version = '0.8.0a-gui2-test';
 
 async function render(directory, templateName, outputName, replacements) {
   let html = await readFile(resolve(directory, templateName), 'utf8');
@@ -28,9 +28,6 @@ for (const name of ['index', 'article-notes', 'historie', 'nvt', 'regelgeving-hi
 
 await writeFile(resolve(appRoot, 'release.json'), JSON.stringify({
   version,
-  user_notes: [
-    'Recente zoekopdrachten en favorieten openen nu als uitklaplijsten.',
-    'Bij maximaal 50 paragrafen of artikelen opent de lijst direct; daarboven vraagt de toepassing eerst om bevestiging.'
-  ]
+  user_notes: []
 }, null, 2) + '\n', 'utf8');
 console.log('release.json: gebouwd.');
