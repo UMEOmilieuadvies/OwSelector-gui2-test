@@ -6,7 +6,7 @@
  */
 window.OWZ_CONFIG=Object.freeze({
   environment:'gui2',
-  version:'0.8.0d-gui2-test',
+  version:'0.8.0e-gui2-test',
   storage:Object.freeze({
     favoritesKey:'owz_gui2_favorites',
     favoriteRecoveryCodeKey:'owz_gui2_favorite_recovery_code',

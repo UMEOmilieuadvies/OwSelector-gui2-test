@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..', 'gui2');
 const appRoot = resolve(root, 'app');
 const guiCss = await readFile(resolve(root, 'gui2.css'), 'utf8');
-const version = '0.8.0d-gui2-test';
+const version = '0.8.0e-gui2-test';
 const appConfigPath = resolve(appRoot, 'js', 'app-config.js');
 const appConfig = await readFile(appConfigPath, 'utf8');
 if ((appConfig.match(/version:'[^']+'/g) || []).length !== 1) {
