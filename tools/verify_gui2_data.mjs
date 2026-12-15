@@ -89,6 +89,9 @@ if (!contents.appScript.includes('state.navigation.selected=n;expandPath(n);rend
 if (!contents.appCss.includes('#viewer>.regulationOverview,#viewer>.resultList,#viewer>.searchGroupedResults,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}')) {
   throw new Error('Overzichtslijsten én gegroepeerde zoekresultaten in kolom 2 hebben geen begrensde verticale scrollcontainer.');
 }
+if (!contents.appCss.includes('.searchGroupedResults{display:flex;flex-direction:column;gap:12px}')) {
+  throw new Error('Gegroepeerde zoekresultaten gebruiken geen verticale lijst met intrinsieke rijhoogte.');
+}
 if (!contents.appCss.includes('.panel>.scroll{flex:1 1 auto;min-height:0}')) {
   throw new Error('De kolommen hebben geen begrensde flexhoogte voor verticaal scrollen.');
 }
