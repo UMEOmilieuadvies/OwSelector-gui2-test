@@ -56,6 +56,9 @@ for (const id of ['regulationTiles-laws', 'regulationTiles-amvbs', 'regulationTi
 if (!contents.homeScript.includes("category: 'laws'") || !contents.homeScript.includes("category: 'amvbs'") || !contents.homeScript.includes("category: 'regulations'")) {
   throw new Error('De beginpagina deelt de regelingen niet in wetten, AMvB’s en regelingen in.');
 }
+if (!contents.homeScript.includes("const regulationId = typeof regulation === 'string' ? regulation : regulation?.id;")) {
+  throw new Error('De aantalknoppen kunnen een regelingcode niet betrouwbaar naar de bijbehorende brondata vertalen.');
+}
 if (/name: '[^']*\([A-Z]{2,5}(?:\s+\d{4})?\)'/.test(contents.homeScript)) {
   throw new Error('De beginpagina toont nog afkortingen van regelingen.');
 }

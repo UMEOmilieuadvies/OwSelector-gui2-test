@@ -53,8 +53,9 @@ function announce(message) { $('status').textContent = message; }
 function levelDefinition(id) { return LEVELS.find(level => level.id === id) || null; }
 function hasLevel(node, level) { return level.types.includes(type(node)); }
 function matchingNodes(regulation, level, query = '') {
+  const regulationId = typeof regulation === 'string' ? regulation : regulation?.id;
   const terms = String(query || '').trim().toLocaleLowerCase('nl-NL').split(/\s+/).filter(Boolean);
-  return (state.graphs.get(regulation.id)?.nodes || [])
+  return (state.graphs.get(regulationId)?.nodes || [])
     .filter(node => hasLevel(node, level))
     .filter(node => terms.every(term => searchText(node).includes(term)));
 }
