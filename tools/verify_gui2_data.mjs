@@ -77,6 +77,9 @@ if (!contents.appScript.includes("params.get('niveau')") || !contents.appScript.
 if (!contents.appScript.includes('state.navigation.selected=n;expandPath(n);renderNavigation()')) {
   throw new Error('Een keuze in kolom 2 klapt de bijbehorende regeling niet aantoonbaar open in kolom 1.');
 }
+if (!contents.appCss.includes('#viewer>.regulationOverview,#viewer>.resultList,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}')) {
+  throw new Error('Overzichtslijsten in kolom 2 hebben geen begrensde verticale scrollcontainer.');
+}
 if (!contents.appCss.includes('.workspace') || !contents.appCss.includes('.navPanel') || !contents.appCss.includes('.viewerPanel') || !contents.appCss.includes('.sidePanel')) {
   throw new Error('De bewezen drieluikopmaak ontbreekt.');
 }
