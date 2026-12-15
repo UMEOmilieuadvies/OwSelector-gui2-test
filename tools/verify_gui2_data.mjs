@@ -59,6 +59,12 @@ if (!contents.homeScript.includes("category: 'laws'") || !contents.homeScript.in
 if (!contents.homeScript.includes("const regulationId = typeof regulation === 'string' ? regulation : regulation?.id;")) {
   throw new Error('De aantalknoppen kunnen een regelingcode niet betrouwbaar naar de bijbehorende brondata vertalen.');
 }
+if (!contents.homeScript.includes("const COLLECTION_CONFIRM_THRESHOLD = 50;") || !contents.homeScript.includes("count > COLLECTION_CONFIRM_THRESHOLD")) {
+  throw new Error('GUI2 vraagt niet uitsluitend boven 50 paragrafen of artikelen om bevestiging.');
+}
+if (!contents.home.includes('class="homeSavedMenu"') || !contents.homeCss.includes('.homeSavedPanel { position: absolute;')) {
+  throw new Error('Recente zoekopdrachten en favorieten zijn geen afzonderlijke uitklaplijsten.');
+}
 if (/name: '[^']*\([A-Z]{2,5}(?:\s+\d{4})?\)'/.test(contents.homeScript)) {
   throw new Error('De beginpagina toont nog afkortingen van regelingen.');
 }

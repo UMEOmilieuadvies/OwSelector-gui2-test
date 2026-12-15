@@ -30,17 +30,21 @@
 
     <section class="homeSaved" aria-label="Persoonlijke lijsten">
       <div class="homeSavedActions">
-        <button id="homeRecentToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeRecentPanel">Recente zoekopdrachten</button>
-        <button id="homeFavoritesToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeFavoritesPanel">Favorieten</button>
+        <div class="homeSavedMenu">
+          <button id="homeRecentToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeRecentPanel">Recente zoekopdrachten</button>
+          <section id="homeRecentPanel" class="homeSavedPanel" aria-labelledby="homeRecentTitle" hidden>
+            <h3 id="homeRecentTitle">Recente zoekopdrachten</h3>
+            <div id="homeRecentList" class="homeSavedList"></div>
+          </section>
+        </div>
+        <div class="homeSavedMenu">
+          <button id="homeFavoritesToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeFavoritesPanel">Favorieten</button>
+          <section id="homeFavoritesPanel" class="homeSavedPanel" aria-labelledby="homeFavoritesTitle" hidden>
+            <h3 id="homeFavoritesTitle">Favorieten</h3>
+            <div id="homeFavoritesList" class="homeSavedList"></div>
+          </section>
+        </div>
       </div>
-      <section id="homeRecentPanel" class="homeSavedPanel" aria-labelledby="homeRecentTitle" hidden>
-        <h3 id="homeRecentTitle">Recente zoekopdrachten</h3>
-        <div id="homeRecentList" class="homeSavedList"></div>
-      </section>
-      <section id="homeFavoritesPanel" class="homeSavedPanel" aria-labelledby="homeFavoritesTitle" hidden>
-        <h3 id="homeFavoritesTitle">Favorieten</h3>
-        <div id="homeFavoritesList" class="homeSavedList"></div>
-      </section>
     </section>
 
     <div class="regulationGroups" aria-live="polite">

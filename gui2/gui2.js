@@ -18,6 +18,7 @@ const REGS = [
 const FAVORITES_KEY = 'owz_gui2_favorites';
 const HISTORY_KEY = 'owz_gui2_history';
 const ALL_REGULATIONS = 'ALLE';
+const COLLECTION_CONFIRM_THRESHOLD = 50;
 const LEVELS = [
   { id: 'chapter', singular: 'hoofdstuk', plural: 'hoofdstukken', types: ['chapter'] },
   { id: 'section', singular: 'afdeling', plural: 'afdelingen', types: ['section'] },
@@ -131,7 +132,7 @@ function openCollection(regulation, levelId) {
   const count = matchingNodes(regulation, level, query).length;
   if (!count) return;
   const route = () => { location.href = appUrl(regulation, '', query, level.id); };
-  if (level.id === 'paragraph' || level.id === 'article') {
+  if ((level.id === 'paragraph' || level.id === 'article') && count > COLLECTION_CONFIRM_THRESHOLD) {
     state.pendingCollection = route;
     $('homeCollectionConfirmText').textContent = 'Alle ' + nodeCountLabel(count, level) + (query ? ' voor “' + query + '”' : '') + ' tonen?';
     $('homeCollectionConfirm').returnValue = '';
@@ -186,6 +187,13 @@ function setupEvents() {
   };
   toggleSavedPanel('homeRecentToggle', 'homeRecentPanel', 'homeFavoritesToggle', 'homeFavoritesPanel');
   toggleSavedPanel('homeFavoritesToggle', 'homeFavoritesPanel', 'homeRecentToggle', 'homeRecentPanel');
+  document.addEventListener('click', event => {
+    if (event.target.closest('.homeSaved')) return;
+    $('homeRecentPanel').hidden = true;
+    $('homeFavoritesPanel').hidden = true;
+    $('homeRecentToggle').setAttribute('aria-expanded', 'false');
+    $('homeFavoritesToggle').setAttribute('aria-expanded', 'false');
+  });
   $('homeCollectionConfirm').addEventListener('close', () => {
     const route = state.pendingCollection;
     state.pendingCollection = null;

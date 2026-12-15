@@ -40,12 +40,13 @@ button:disabled { cursor: default; opacity: .55; }
 .homeSearch > p { margin: 7px 0 0; color: #52616f; font-size: 13px; line-height: 1.4; }
 .homeSearchSummary { min-height: 18px; margin: 8px 0 0 !important; color: #52616f; font-size: 13px; }
 
-.homeSaved { margin: 0 0 22px; }
-.homeSavedActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.homeSaved { position: relative; z-index: 10; margin: 0 0 22px; }
+.homeSavedActions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.homeSavedMenu { position: relative; }
 .homeSavedToggle { padding: 9px 12px; color: var(--ink); font-weight: 700; }
 .homeSavedToggle::after { content: '⌄'; margin-left: 8px; color: #145ea8; }
 .homeSavedToggle[aria-expanded="true"]::after { content: '⌃'; }
-.homeSavedPanel { display: grid; gap: 8px; margin-top: 9px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 7px; }
+.homeSavedPanel { position: absolute; top: calc(100% + 8px); left: 0; display: grid; gap: 8px; width: min(460px, calc(100vw - 32px)); max-height: min(340px, 50vh); overflow: auto; margin: 0; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 10px 24px #102a3f2b; }
 .homeSavedPanel h3 { margin: 0; color: var(--ink); font-size: 16px; }
 .homeSavedList { display: grid; gap: 6px; }
 .homeSavedItem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 8px 9px; color: #172331; text-align: left; }
@@ -107,17 +108,21 @@ button:disabled { cursor: default; opacity: .55; }
 
     <section class="homeSaved" aria-label="Persoonlijke lijsten">
       <div class="homeSavedActions">
-        <button id="homeRecentToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeRecentPanel">Recente zoekopdrachten</button>
-        <button id="homeFavoritesToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeFavoritesPanel">Favorieten</button>
+        <div class="homeSavedMenu">
+          <button id="homeRecentToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeRecentPanel">Recente zoekopdrachten</button>
+          <section id="homeRecentPanel" class="homeSavedPanel" aria-labelledby="homeRecentTitle" hidden>
+            <h3 id="homeRecentTitle">Recente zoekopdrachten</h3>
+            <div id="homeRecentList" class="homeSavedList"></div>
+          </section>
+        </div>
+        <div class="homeSavedMenu">
+          <button id="homeFavoritesToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeFavoritesPanel">Favorieten</button>
+          <section id="homeFavoritesPanel" class="homeSavedPanel" aria-labelledby="homeFavoritesTitle" hidden>
+            <h3 id="homeFavoritesTitle">Favorieten</h3>
+            <div id="homeFavoritesList" class="homeSavedList"></div>
+          </section>
+        </div>
       </div>
-      <section id="homeRecentPanel" class="homeSavedPanel" aria-labelledby="homeRecentTitle" hidden>
-        <h3 id="homeRecentTitle">Recente zoekopdrachten</h3>
-        <div id="homeRecentList" class="homeSavedList"></div>
-      </section>
-      <section id="homeFavoritesPanel" class="homeSavedPanel" aria-labelledby="homeFavoritesTitle" hidden>
-        <h3 id="homeFavoritesTitle">Favorieten</h3>
-        <div id="homeFavoritesList" class="homeSavedList"></div>
-      </section>
     </section>
 
     <div class="regulationGroups" aria-live="polite">
@@ -148,6 +153,6 @@ button:disabled { cursor: default; opacity: .55; }
   </dialog>
 
   <div id="status" class="status" aria-live="polite"></div>
-  <script src="gui2.js?revision=0.7.0c-gui2-test"></script>
+  <script src="gui2.js?revision=0.8.0-gui2-test"></script>
 </body>
 </html>
