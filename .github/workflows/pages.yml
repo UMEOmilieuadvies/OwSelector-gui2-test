@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_first.outputs.page_url || steps.deployment_retry_one.outputs.page_url || steps.deployment_retry_two.outputs.page_url }}
     steps:
       - name: Haal broncode op
         uses: actions/checkout@v4
@@ -69,6 +69,30 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: gui2
-      - name: Publiceer naar GitHub Pages
-        id: deployment
+      - name: Wacht tot het Pages-artifact beschikbaar is
+        run: sleep 15
+      - name: Publiceer naar GitHub Pages (eerste poging)
+        id: deployment_first
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wacht voor tweede publicatiepoging
+        if: steps.deployment_first.outcome == 'failure'
+        run: sleep 20
+      - name: Publiceer naar GitHub Pages (tweede poging)
+        id: deployment_retry_one
+        if: steps.deployment_first.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wacht voor laatste publicatiepoging
+        if: steps.deployment_first.outcome == 'failure' && steps.deployment_retry_one.outcome == 'failure'
+        run: sleep 40
+      - name: Publiceer naar GitHub Pages (laatste poging)
+        id: deployment_retry_two
+        if: steps.deployment_first.outcome == 'failure' && steps.deployment_retry_one.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Meld blijvende Pages-storing
+        if: steps.deployment_first.outcome == 'failure' && steps.deployment_retry_one.outcome == 'failure' && steps.deployment_retry_two.outcome == 'failure'
+        run: |
+          echo "GitHub Pages kon het artifact na drie pogingen niet ophalen."
+          exit 1
