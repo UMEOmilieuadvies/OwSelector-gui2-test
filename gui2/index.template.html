@@ -16,32 +16,59 @@
 
   <main class="home" aria-labelledby="homeTitle">
     <p class="eyebrow">Overzicht</p>
-    <h2 id="homeTitle">Kies een regeling of zoek in alle regelingen</h2>
+    <h2 id="homeTitle">Zoek in alle regelingen of kies een regeling</h2>
 
     <section class="homeSearch" aria-labelledby="homeSearchTitle">
       <h3 id="homeSearchTitle">Zoeken in alle regelingen</h3>
       <div class="homeSearchRow">
-        <input id="homeSearchInput" type="search" maxlength="50" autocomplete="off" placeholder="Zoek op woorden, artikelnummer of begrip" aria-describedby="homeSearchHint">
+        <input id="homeSearchInput" type="search" maxlength="60" autocomplete="off" placeholder="Zoek op woorden, artikelnummer of begrip" aria-describedby="homeSearchHint">
         <button id="homeSearchButton" type="button" disabled>Zoeken</button>
       </div>
-      <p id="homeSearchHint">De zoekopdracht doorzoekt alle opgenomen regelingen. Kies daarna een treffer om de regeling en het artikel te openen.</p>
-      <div id="homeSearchResults" class="homeSearchResults" aria-live="polite"></div>
+      <p id="homeSearchHint">De zoekopdracht doorzoekt alle opgenomen regelingen. Per regeling verschijnen alleen de niveaus waarop treffers zijn gevonden.</p>
+      <p id="homeSearchSummary" class="homeSearchSummary" aria-live="polite"></p>
     </section>
 
-    <div class="homeSavedGrid">
-      <section class="homeSavedCard" aria-labelledby="homeRecentTitle">
+    <section class="homeSaved" aria-label="Persoonlijke lijsten">
+      <div class="homeSavedActions">
+        <button id="homeRecentToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeRecentPanel">Recente zoekopdrachten</button>
+        <button id="homeFavoritesToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeFavoritesPanel">Favorieten</button>
+      </div>
+      <section id="homeRecentPanel" class="homeSavedPanel" aria-labelledby="homeRecentTitle" hidden>
         <h3 id="homeRecentTitle">Recente zoekopdrachten</h3>
         <div id="homeRecentList" class="homeSavedList"></div>
       </section>
-      <section class="homeSavedCard" aria-labelledby="homeFavoritesTitle">
+      <section id="homeFavoritesPanel" class="homeSavedPanel" aria-labelledby="homeFavoritesTitle" hidden>
         <h3 id="homeFavoritesTitle">Favorieten</h3>
         <div id="homeFavoritesList" class="homeSavedList"></div>
       </section>
-    </div>
+    </section>
 
-    <h3 class="tilesHeading">Regelingen</h3>
-    <div id="regulationTiles" class="tiles" aria-live="polite"></div>
+    <div class="regulationGroups" aria-live="polite">
+      <section class="regulationGroup" aria-labelledby="lawsTitle">
+        <h3 id="lawsTitle">Wetten</h3>
+        <div id="regulationTiles-laws" class="tiles"></div>
+      </section>
+      <section class="regulationGroup" aria-labelledby="amvbsTitle">
+        <h3 id="amvbsTitle">AMvB’s</h3>
+        <div id="regulationTiles-amvbs" class="tiles"></div>
+      </section>
+      <section class="regulationGroup" aria-labelledby="regulationsTitle">
+        <h3 id="regulationsTitle">Regelingen</h3>
+        <div id="regulationTiles-regulations" class="tiles"></div>
+      </section>
+    </div>
   </main>
+
+  <dialog id="homeCollectionConfirm" class="homeCollectionConfirm" aria-labelledby="homeCollectionConfirmTitle">
+    <form method="dialog">
+      <h2 id="homeCollectionConfirmTitle">Resultaten tonen</h2>
+      <p id="homeCollectionConfirmText"></p>
+      <div class="homeDialogActions">
+        <button value="no" type="submit">Nee</button>
+        <button id="homeCollectionConfirmYes" class="primary" value="yes" type="submit">Ja</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="status" class="status" aria-live="polite"></div>
   <script src="gui2.js"></script>

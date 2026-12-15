@@ -1,4 +1,6 @@
 {
-  "version": "0.6.0-gui2-test",
-  "user_notes": []
+  "version": "0.7.0-gui2-test",
+  "user_notes": [
+    "Nieuw GUI2-overzicht met regelingtegels, zoekresultaten per niveau en afzonderlijke lijsten voor recente zoekopdrachten en favorieten."
+  ]
 }

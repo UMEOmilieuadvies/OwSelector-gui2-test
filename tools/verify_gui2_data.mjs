@@ -42,6 +42,18 @@ if (!contents.appIndex.includes('← Terug naar overzicht') || !contents.appInde
 if (!contents.home.includes('homeSearchInput') || !contents.home.includes('homeRecentList') || !contents.home.includes('homeFavoritesList')) {
   throw new Error('De beginpagina mist zoeken, recente zoekopdrachten of favorieten.');
 }
+if (!contents.home.includes('maxlength="60"') || !contents.home.includes('homeRecentToggle') || !contents.home.includes('homeFavoritesToggle') || !contents.home.includes('homeCollectionConfirm')) {
+  throw new Error('De beginpagina mist de zoeklimiet, beide persoonlijke knoppen of de bevestigingsvraag voor grote resultaten.');
+}
+for (const id of ['regulationTiles-laws', 'regulationTiles-amvbs', 'regulationTiles-regulations']) {
+  if (!contents.home.includes(`id="${id}"`)) throw new Error(`De beginpagina mist de rij ${id}.`);
+}
+if (!contents.homeScript.includes("category: 'laws'") || !contents.homeScript.includes("category: 'amvbs'") || !contents.homeScript.includes("category: 'regulations'")) {
+  throw new Error('De beginpagina deelt de regelingen niet in wetten, AMvB’s en regelingen in.');
+}
+if (/name: '[^']*\([A-Z]{2,5}(?:\s+\d{4})?\)'/.test(contents.homeScript)) {
+  throw new Error('De beginpagina toont nog afkortingen van regelingen.');
+}
 if (!contents.homeScript.includes("const HISTORY_KEY = 'owz_gui2_history'") || !contents.homeScript.includes("const FAVORITES_KEY = 'owz_gui2_favorites'")) {
   throw new Error('De beginpagina gebruikt niet dezelfde eigen GUI2-browseropslag als de toepassing.');
 }
@@ -50,6 +62,12 @@ if (!contents.appConfig.includes("favoritesKey:'owz_gui2_favorites'") || !conten
 }
 if (!contents.appScript.includes('const HAS_BACKEND=Boolean(SUPABASE_URL&&SUPABASE_KEY)')) {
   throw new Error('De zelfstandige lokale favorietenmodus ontbreekt.');
+}
+if (!contents.appScript.includes("params.get('niveau')") || !contents.appScript.includes('openGui2Collection') || !contents.appScript.includes('data-gui2-collection-result')) {
+  throw new Error('De aantalknoppen van GUI2 openen niet aantoonbaar in de bestaande tweede kolom.');
+}
+if (!contents.appScript.includes('state.navigation.selected=n;expandPath(n);renderNavigation()')) {
+  throw new Error('Een keuze in kolom 2 klapt de bijbehorende regeling niet aantoonbaar open in kolom 1.');
 }
 if (!contents.appCss.includes('.workspace') || !contents.appCss.includes('.navPanel') || !contents.appCss.includes('.viewerPanel') || !contents.appCss.includes('.sidePanel')) {
   throw new Error('De bewezen drieluikopmaak ontbreekt.');

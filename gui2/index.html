@@ -33,38 +33,51 @@ button:disabled { cursor: default; opacity: .55; }
 .homeSearch, .homeSavedCard { min-width: 0; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 7px; }
 .homeSearch { margin-bottom: 14px; }
 .homeSearch h3, .homeSavedCard h3, .tilesHeading { margin: 0 0 10px; color: var(--ink); font-size: 18px; }
-.homeSearchRow { display: grid; grid-template-columns: minmax(250px, 50ch) auto; gap: 8px; }
+.homeSearchRow { display: grid; grid-template-columns: minmax(250px, 60ch) auto; gap: 8px; }
 .homeSearch input { width: 100%; height: 38px; padding: 0 11px; border: 1px solid #aebdca; border-radius: 5px; }
 .homeSearch button { height: 38px; padding: 0 14px; color: #fff; background: #145ea8; border-color: #145ea8; }
 .homeSearch button:hover:not(:disabled) { background: #0b4f91; }
 .homeSearch > p { margin: 7px 0 0; color: #52616f; font-size: 13px; line-height: 1.4; }
-.homeSearchResults { margin-top: 12px; }
-.homeSearchSummary { margin: 0 0 8px !important; color: #52616f; font-size: 13px; }
-.homeSearchResult { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; width: 100%; margin-top: 6px; padding: 9px; color: #172331; text-align: left; }
-.homeResultReg { display: grid; height: 25px; place-items: center; color: #14516b; font-size: 12px; font-weight: 700; background: #e6f2f8; border-radius: 4px; }
-.homeSearchResult strong, .homeSearchResult span:last-child { display: block; }
-.homeSearchResult span:last-child { margin-top: 3px; color: #607284; font-size: 13px; line-height: 1.35; }
+.homeSearchSummary { min-height: 18px; margin: 8px 0 0 !important; color: #52616f; font-size: 13px; }
 
-.homeSavedGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+.homeSaved { margin: 0 0 22px; }
+.homeSavedActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.homeSavedToggle { padding: 9px 12px; color: var(--ink); font-weight: 700; }
+.homeSavedToggle::after { content: '⌄'; margin-left: 8px; color: #145ea8; }
+.homeSavedToggle[aria-expanded="true"]::after { content: '⌃'; }
+.homeSavedPanel { display: grid; gap: 8px; margin-top: 9px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 7px; }
+.homeSavedPanel h3 { margin: 0; color: var(--ink); font-size: 16px; }
 .homeSavedList { display: grid; gap: 6px; }
 .homeSavedItem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 8px 9px; color: #172331; text-align: left; }
 .homeSavedItem span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .homeSavedItem small { color: #607284; font-size: 11px; }
 .homeSavedEmpty { margin: 0; padding: 8px 0; color: #667786; font-size: 13px; }
 
-.tilesHeading { margin-top: 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 10px; }
-.regulationTile { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 82px; padding: 12px; color: #172331; text-align: left; }
-.regulationCode { display: grid; min-height: 42px; place-items: center; color: #14516b; font-weight: 700; background: #e6f2f8; border-radius: 5px; }
-.regulationName { display: block; color: var(--ink); font-weight: 700; }
-.regulationDetail { display: block; margin-top: 4px; color: #607284; font-size: 13px; }
-.regulationArrow { color: #075fae; font-size: 24px; }
+.regulationGroups { display: grid; gap: 12px; }
+.regulationGroup { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 7px; }
+.regulationGroup > h3 { margin: 3px 0 0; color: var(--ink); font-size: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 9px; }
+.regulationTile { min-width: 0; padding: 11px; background: var(--soft); border: 1px solid #d4e0e9; border-radius: 6px; }
+.regulationTitle { width: 100%; padding: 0; color: var(--ink); font-weight: 700; line-height: 1.35; text-align: left; background: transparent; border: 0; border-radius: 0; }
+.regulationTitle:hover:not(:disabled) { color: #075fae; text-decoration: underline; background: transparent; border-color: transparent; }
+.regulationLevels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.regulationLevel { padding: 5px 8px; color: #23465f; font-size: 12px; line-height: 1.2; background: #fff; border-color: #bfd0df; }
+.regulationLevel:hover:not(:disabled) { color: #075fae; }
+.regulationLoading { margin: 9px 0 0; color: #607284; font-size: 12px; }
+.homeCollectionConfirm { width: min(440px, calc(100% - 32px)); padding: 0; color: #172331; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 48px rgb(22 45 64 / 28%); }
+.homeCollectionConfirm::backdrop { background: rgb(15 39 57 / 40%); }
+.homeCollectionConfirm form { padding: 20px; }
+.homeCollectionConfirm h2 { margin: 0 0 10px; color: var(--ink); font-size: 22px; }
+.homeCollectionConfirm p { margin: 0; line-height: 1.5; }
+.homeDialogActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.homeDialogActions button { min-width: 78px; padding: 8px 12px; }
+.homeDialogActions .primary { color: #fff; background: #145ea8; border-color: #145ea8; }
 .status { min-height: 24px; padding: 4px 16px; color: #556775; background: #fff; border-top: 1px solid var(--line); font-size: 12px; }
 
 @media (max-width: 720px) {
   .homeHeader { padding: 14px 16px; }
   .home { width: min(100% - 24px, 1160px); padding-top: 22px; }
-  .homeSearchRow, .homeSavedGrid { grid-template-columns: 1fr; }
+  .homeSearchRow, .regulationGroup { grid-template-columns: 1fr; }
   .homeSearch button { width: 100%; }
   .tiles { grid-template-columns: 1fr; }
 }
@@ -80,32 +93,59 @@ button:disabled { cursor: default; opacity: .55; }
 
   <main class="home" aria-labelledby="homeTitle">
     <p class="eyebrow">Overzicht</p>
-    <h2 id="homeTitle">Kies een regeling of zoek in alle regelingen</h2>
+    <h2 id="homeTitle">Zoek in alle regelingen of kies een regeling</h2>
 
     <section class="homeSearch" aria-labelledby="homeSearchTitle">
       <h3 id="homeSearchTitle">Zoeken in alle regelingen</h3>
       <div class="homeSearchRow">
-        <input id="homeSearchInput" type="search" maxlength="50" autocomplete="off" placeholder="Zoek op woorden, artikelnummer of begrip" aria-describedby="homeSearchHint">
+        <input id="homeSearchInput" type="search" maxlength="60" autocomplete="off" placeholder="Zoek op woorden, artikelnummer of begrip" aria-describedby="homeSearchHint">
         <button id="homeSearchButton" type="button" disabled>Zoeken</button>
       </div>
-      <p id="homeSearchHint">De zoekopdracht doorzoekt alle opgenomen regelingen. Kies daarna een treffer om de regeling en het artikel te openen.</p>
-      <div id="homeSearchResults" class="homeSearchResults" aria-live="polite"></div>
+      <p id="homeSearchHint">De zoekopdracht doorzoekt alle opgenomen regelingen. Per regeling verschijnen alleen de niveaus waarop treffers zijn gevonden.</p>
+      <p id="homeSearchSummary" class="homeSearchSummary" aria-live="polite"></p>
     </section>
 
-    <div class="homeSavedGrid">
-      <section class="homeSavedCard" aria-labelledby="homeRecentTitle">
+    <section class="homeSaved" aria-label="Persoonlijke lijsten">
+      <div class="homeSavedActions">
+        <button id="homeRecentToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeRecentPanel">Recente zoekopdrachten</button>
+        <button id="homeFavoritesToggle" class="homeSavedToggle" type="button" aria-expanded="false" aria-controls="homeFavoritesPanel">Favorieten</button>
+      </div>
+      <section id="homeRecentPanel" class="homeSavedPanel" aria-labelledby="homeRecentTitle" hidden>
         <h3 id="homeRecentTitle">Recente zoekopdrachten</h3>
         <div id="homeRecentList" class="homeSavedList"></div>
       </section>
-      <section class="homeSavedCard" aria-labelledby="homeFavoritesTitle">
+      <section id="homeFavoritesPanel" class="homeSavedPanel" aria-labelledby="homeFavoritesTitle" hidden>
         <h3 id="homeFavoritesTitle">Favorieten</h3>
         <div id="homeFavoritesList" class="homeSavedList"></div>
       </section>
-    </div>
+    </section>
 
-    <h3 class="tilesHeading">Regelingen</h3>
-    <div id="regulationTiles" class="tiles" aria-live="polite"></div>
+    <div class="regulationGroups" aria-live="polite">
+      <section class="regulationGroup" aria-labelledby="lawsTitle">
+        <h3 id="lawsTitle">Wetten</h3>
+        <div id="regulationTiles-laws" class="tiles"></div>
+      </section>
+      <section class="regulationGroup" aria-labelledby="amvbsTitle">
+        <h3 id="amvbsTitle">AMvB’s</h3>
+        <div id="regulationTiles-amvbs" class="tiles"></div>
+      </section>
+      <section class="regulationGroup" aria-labelledby="regulationsTitle">
+        <h3 id="regulationsTitle">Regelingen</h3>
+        <div id="regulationTiles-regulations" class="tiles"></div>
+      </section>
+    </div>
   </main>
+
+  <dialog id="homeCollectionConfirm" class="homeCollectionConfirm" aria-labelledby="homeCollectionConfirmTitle">
+    <form method="dialog">
+      <h2 id="homeCollectionConfirmTitle">Resultaten tonen</h2>
+      <p id="homeCollectionConfirmText"></p>
+      <div class="homeDialogActions">
+        <button value="no" type="submit">Nee</button>
+        <button id="homeCollectionConfirmYes" class="primary" value="yes" type="submit">Ja</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="status" class="status" aria-live="polite"></div>
   <script src="gui2.js"></script>
