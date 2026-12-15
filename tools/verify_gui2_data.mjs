@@ -24,6 +24,11 @@ const paths = {
   nvtIndex: resolve(app, 'data', 'nvt', 'integrated_index.json')
 };
 const contents = Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([name, path]) => [name, await readFile(path, 'utf8')])));
+const version = contents.appConfig.match(/version:'([^']+)'/)?.[1] || '';
+
+if (!version || !contents.home.includes(`gui2.js?revision=${version}`)) {
+  throw new Error('De GUI2-beginpagina gebruikt geen versiespecifieke script-URL; een cache-mix is daardoor mogelijk.');
+}
 
 for (const [id, file] of regulations) {
   if (!contents.appConfig.includes(`id:'${id}'`) || !contents.appConfig.includes(`file:'${file}'`)) {

@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..', 'gui2');
 const appRoot = resolve(root, 'app');
 const guiCss = await readFile(resolve(root, 'gui2.css'), 'utf8');
-const version = '0.7.0-gui2-test';
+const version = '0.7.0a-gui2-test';
 
 async function render(directory, templateName, outputName, replacements) {
   let html = await readFile(resolve(directory, templateName), 'utf8');
@@ -14,7 +14,7 @@ async function render(directory, templateName, outputName, replacements) {
   console.log(`${outputName}: gebouwd.`);
 }
 
-await render(root, 'index.template.html', 'index.html', { '__GUI2_CSS__': guiCss });
+await render(root, 'index.template.html', 'index.html', { '__GUI2_CSS__': guiCss, '__GUI2_VERSION__': version });
 await render(root, 'article-notes.template.html', 'article-notes.html', {});
 
 const appReplacements = {
@@ -28,6 +28,6 @@ for (const name of ['index', 'article-notes', 'historie', 'nvt', 'regelgeving-hi
 
 await writeFile(resolve(appRoot, 'release.json'), JSON.stringify({
   version,
-  user_notes: ['Nieuw GUI2-overzicht met regelingtegels, zoekresultaten per niveau en afzonderlijke lijsten voor recente zoekopdrachten en favorieten.']
+  user_notes: []
 }, null, 2) + '\n', 'utf8');
 console.log('release.json: gebouwd.');
