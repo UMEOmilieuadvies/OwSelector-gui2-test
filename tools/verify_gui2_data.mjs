@@ -86,8 +86,8 @@ if (!contents.appScript.includes("params.get('niveau')") || !contents.appScript.
 if (!contents.appScript.includes('state.navigation.selected=n;expandPath(n);renderNavigation()')) {
   throw new Error('Een keuze in kolom 2 klapt de bijbehorende regeling niet aantoonbaar open in kolom 1.');
 }
-if (!contents.appCss.includes('#viewer>.regulationOverview,#viewer>.resultList,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}')) {
-  throw new Error('Overzichtslijsten in kolom 2 hebben geen begrensde verticale scrollcontainer.');
+if (!contents.appCss.includes('#viewer>.regulationOverview,#viewer>.resultList,#viewer>.searchGroupedResults,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}')) {
+  throw new Error('Overzichtslijsten én gegroepeerde zoekresultaten in kolom 2 hebben geen begrensde verticale scrollcontainer.');
 }
 if (!contents.appCss.includes('.panel>.scroll{flex:1 1 auto;min-height:0}')) {
   throw new Error('De kolommen hebben geen begrensde flexhoogte voor verticaal scrollen.');

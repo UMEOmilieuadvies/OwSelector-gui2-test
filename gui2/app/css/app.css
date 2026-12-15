@@ -61,7 +61,7 @@ button[data-inline]:focus-visible{outline:2px solid currentColor!important;outli
 #viewer>.breadcrumb .breadcrumbStep:last-child{margin-bottom:0}
 #viewer>.breadcrumb .breadcrumbStep button,#viewer>.breadcrumb .breadcrumbStep.current{display:block;width:100%;max-width:100%;padding:3px 4px;font-size:11.5px;line-height:1.35;text-align:left;white-space:normal}
 #viewer>.viewerContent{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}
-#viewer>.regulationOverview,#viewer>.resultList,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}
+#viewer>.regulationOverview,#viewer>.resultList,#viewer>.searchGroupedResults,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}
 #viewer>.empty{overflow:auto}
 /* V550 - brongetrouwe bijlagen */
 .appendixSourceContent{display:block;max-width:100%;overflow-x:auto}

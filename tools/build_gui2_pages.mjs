@@ -4,7 +4,13 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..', 'gui2');
 const appRoot = resolve(root, 'app');
 const guiCss = await readFile(resolve(root, 'gui2.css'), 'utf8');
-const version = '0.8.0b-gui2-test';
+const version = '0.8.0c-gui2-test';
+const appConfigPath = resolve(appRoot, 'js', 'app-config.js');
+const appConfig = await readFile(appConfigPath, 'utf8');
+if ((appConfig.match(/version:'[^']+'/g) || []).length !== 1) {
+  throw new Error('app-config.js moet precies één versieveld bevatten.');
+}
+await writeFile(appConfigPath, appConfig.replace(/version:'[^']+'/, `version:'${version}'`), 'utf8');
 
 async function render(directory, templateName, outputName, replacements) {
   let html = await readFile(resolve(directory, templateName), 'utf8');
