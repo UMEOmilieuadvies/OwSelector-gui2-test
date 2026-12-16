@@ -1,5 +1,9 @@
 # Releasenotities
 
+## 0.8.1-gui2-test — 16 december 2026
+
+Zoekresultaten tellen nu uitsluitend unieke, zichtbare tekstonderdelen. Daardoor wordt bijvoorbeeld bij BAL artikel 3.24 de juiste telling van 9 treffers getoond, zonder de technische zoekindex dubbel mee te tellen. Na het openen van een zoekresultaat worden de gezochte woorden in de artikeltekst gemarkeerd.
+
 ## 0.5.0a-gui2-test — 14 december 2026
 
 Herstelpublicatie. De opmaak van GUI2 is nu rechtstreeks in de hoofd- en NvT-pagina ingebed. Daarmee is de weergave niet meer afhankelijk van een los stylesheet-bestand dat door een browser kan worden geblokkeerd of verkeerd gecachet.

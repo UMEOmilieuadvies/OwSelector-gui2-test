@@ -4,7 +4,10 @@ import { resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..', 'gui2');
 const appRoot = resolve(root, 'app');
 const guiCss = await readFile(resolve(root, 'gui2.css'), 'utf8');
-const version = '0.8.0e-gui2-test';
+const version = (await readFile(resolve(root, '..', 'VERSION'), 'utf8')).trim();
+if (!/^0\.\d+\.\d+[a-z]*-gui2-test$/.test(version)) {
+  throw new Error(`VERSION bevat geen geldige GUI2-testversie: ${version || '(leeg)'}.`);
+}
 const appConfigPath = resolve(appRoot, 'js', 'app-config.js');
 const appConfig = await readFile(appConfigPath, 'utf8');
 if ((appConfig.match(/version:'[^']+'/g) || []).length !== 1) {

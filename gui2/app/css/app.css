@@ -302,3 +302,6 @@ body:has(.environmentBanner){grid-template-rows:auto auto auto 1fr auto}
   body:not(.helpPage) .panel>header{height:auto;min-height:39px}
   body:not(.helpPage) .viewerHistoryControls span{display:none}
 }
+
+/* Zoekwoorden blijven ook zichtbaar gemarkeerd nadat een resultaat is geopend. */
+.searchTextHighlight{padding:0 1px;border-radius:2px;background:#fff0a6;color:inherit}

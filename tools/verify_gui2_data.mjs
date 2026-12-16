@@ -20,6 +20,8 @@ const paths = {
   appScript: resolve(app, 'js', 'app.js'),
   appConfig: resolve(app, 'js', 'app-config.js'),
   appCss: resolve(app, 'css', 'app.css'),
+  versionFile: resolve(root, '..', 'VERSION'),
+  release: resolve(app, 'release.json'),
   notes: resolve(app, 'data', 'article_notes.json'),
   nvtIndex: resolve(app, 'data', 'nvt', 'integrated_index.json')
 };
@@ -28,6 +30,12 @@ const version = contents.appConfig.match(/version:'([^']+)'/)?.[1] || '';
 
 if (!version || !contents.home.includes(`gui2.js?revision=${version}`)) {
   throw new Error('De GUI2-beginpagina gebruikt geen versiespecifieke script-URL; een cache-mix is daardoor mogelijk.');
+}
+if (contents.versionFile.trim() !== version) {
+  throw new Error('VERSION en de werkelijke GUI2-versie lopen uiteen.');
+}
+if (JSON.parse(contents.release).version !== version) {
+  throw new Error('release.json en de werkelijke GUI2-versie lopen uiteen.');
 }
 
 for (const [id, file] of regulations) {
@@ -86,6 +94,12 @@ if (!contents.appScript.includes("params.get('niveau')") || !contents.appScript.
 if (!contents.appScript.includes('state.navigation.selected=n;expandPath(n);renderNavigation()')) {
   throw new Error('Een keuze in kolom 2 klapt de bijbehorende regeling niet aantoonbaar open in kolom 1.');
 }
+if (!contents.appScript.includes('directSource=directSearchText(n)') || !contents.appScript.includes('matchingSearchWords(term,directWords)')) {
+  throw new Error('Zoektreffers worden niet aantoonbaar op unieke zichtbare tekstonderdelen geteld.');
+}
+if (!contents.appScript.includes('searchHighlight:{articleId:nid(n),query:searchQuery}') || !contents.appScript.includes('function renderSearchHighlightedText') || !contents.appCss.includes('.searchTextHighlight')) {
+  throw new Error('Zoektekst wordt niet aantoonbaar gemarkeerd nadat een resultaat is geopend.');
+}
 if (!contents.appCss.includes('#viewer>.regulationOverview,#viewer>.resultList,#viewer>.searchGroupedResults,#viewer>.gui2Collection{flex:1 1 auto;min-height:0;overflow:auto;padding:10px}')) {
   throw new Error('Overzichtslijsten én gegroepeerde zoekresultaten in kolom 2 hebben geen begrensde verticale scrollcontainer.');
 }
@@ -140,4 +154,24 @@ for (const [id, file] of regulations) {
 for (const page of ['article-notes.html', 'historie.html', 'nvt.html', 'regelgeving-historie.html', 'help.html', 'qna.html']) {
   await access(resolve(app, page));
 }
+
+const balGraph = JSON.parse(await readFile(resolve(app, 'data', 'graph', 'bal_legal_graph.json'), 'utf8'));
+const balById = new Map(balGraph.nodes.map(node => [String(node.id), node]));
+const balArticle324 = balGraph.nodes.find(node => node.type === 'article' && String(node.number || '') === '3.24');
+const directSearchWords = node => new Set(`${node.number || ''} ${node.title || ''} ${node.text || ''}`.toLocaleLowerCase('nl-NL').match(/[\p{L}\p{N}.]+/gu) || []);
+const articleOwner = node => {
+  let current = node;
+  const seen = new Set();
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    if (current.type === 'article') return current;
+    current = balById.get(String(current.parent || ''));
+  }
+  return null;
+};
+const bal324Hits = balGraph.nodes.filter(node => articleOwner(node)?.id === balArticle324?.id && ['gevaarlijke', 'stoffen'].every(term => directSearchWords(node).has(term)));
+if (!balArticle324 || bal324Hits.length !== 9 || directSearchWords(balArticle324).has('gevaarlijke')) {
+  throw new Error('BAL artikel 3.24: de regressieproef voor unieke zichtbare treffers faalt.');
+}
+
 console.log(`GUI2: ${regulations.length} regelingen, ${totalNodes} juridische knopen en ${totalArticles} artikelen volledig zelfstandig gecontroleerd.`);
