@@ -1,5 +1,9 @@
 # Releasenotities
 
+## Beheerupdate bij 0.8.1-gui2-test — 16 december 2026
+
+De broncode is voorzien van de GNU Affero General Public License v3.0 of later (AGPL-3.0-or-later), met een expliciete auteursrechtvermelding voor UMEO Milieuadvies. Dit is een licentie- en beheerwijziging; de functionaliteit en het gebruikersversienummer van de applicatie veranderen niet.
+
 ## 0.8.1-gui2-test — 16 december 2026
 
 Zoekresultaten tellen nu uitsluitend unieke, zichtbare tekstonderdelen. Daardoor wordt bijvoorbeeld bij BAL artikel 3.24 de juiste telling van 9 treffers getoond, zonder de technische zoekindex dubbel mee te tellen. Na het openen van een zoekresultaat worden de gezochte woorden in de artikeltekst gemarkeerd.

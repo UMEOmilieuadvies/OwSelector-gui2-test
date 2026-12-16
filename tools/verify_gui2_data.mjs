@@ -20,6 +20,7 @@ const paths = {
   appScript: resolve(app, 'js', 'app.js'),
   appConfig: resolve(app, 'js', 'app-config.js'),
   appCss: resolve(app, 'css', 'app.css'),
+  license: resolve(root, '..', 'LICENSE'),
   versionFile: resolve(root, '..', 'VERSION'),
   release: resolve(app, 'release.json'),
   notes: resolve(app, 'data', 'article_notes.json'),
@@ -36,6 +37,9 @@ if (contents.versionFile.trim() !== version) {
 }
 if (JSON.parse(contents.release).version !== version) {
   throw new Error('release.json en de werkelijke GUI2-versie lopen uiteen.');
+}
+if (!contents.license.includes('GNU AFFERO GENERAL PUBLIC LICENSE')) {
+  throw new Error('De AGPL-licentie voor de eigen GUI2-programmatuur ontbreekt.');
 }
 
 for (const [id, file] of regulations) {
