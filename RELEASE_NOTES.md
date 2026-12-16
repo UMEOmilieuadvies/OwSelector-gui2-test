@@ -1,5 +1,9 @@
 # Releasenotities
 
+## 0.8.2-gui2-test — 16 december 2026
+
+GUI2 blijft nu ook bruikbaar wanneer browserzoom de effectieve schermhoogte klein maakt. De toepassing schakelt dan automatisch over naar een gewone, verticale paginascroll met navigatie, resultaat en context onder elkaar. De drieluikweergave blijft actief zodra daarvoor voldoende ruimte is.
+
 ## Beheerupdate bij 0.8.1-gui2-test — 16 december 2026
 
 De broncode is voorzien van de GNU Affero General Public License v3.0 of later (AGPL-3.0-or-later), met een expliciete auteursrechtvermelding voor UMEO Milieuadvies. Dit is een licentie- en beheerwijziging; de functionaliteit en het gebruikersversienummer van de applicatie veranderen niet.
